@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>银发互助桥</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --color-primary:#0369A1;
+        --color-primary-dark:#075985;
+        --color-secondary:#38BDF8;
+        --color-accent:#16A34A;
+        --color-accent-dark:#15803D;
+        --color-background:#F0F9FF;
+        --color-foreground:#0C4A6E;
+        --color-card:#FFFFFF;
+        --color-muted:#E7EFF5;
+        --color-muted-foreground:#475569;
+        --color-border:#CBDDEA;
+        --color-destructive:#DC2626;
+        --color-ring:#0369A1;
+        --color-warm:#D97706;
+        --color-warm-bg:#FEF3C7;
+        --shadow-card:0 1px 2px rgba(12,74,110,.06),0 4px 16px rgba(12,74,110,.05);
+        --shadow-lift:0 2px 4px rgba(12,74,110,.08),0 10px 28px rgba(12,74,110,.10);
+        --radius-card:16px;
+        --radius-btn:12px;
+        --radius-sm:8px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --color-primary:#38BDF8;
+          --color-primary-dark:#7DD3FC;
+          --color-secondary:#0284C7;
+          --color-accent:#4ADE80;
+          --color-accent-dark:#86EFAC;
+          --color-background:#0B1D29;
+          --color-foreground:#E0F2FE;
+          --color-card:#122A3B;
+          --color-muted:#1B3648;
+          --color-muted-foreground:#A8C3D4;
+          --color-border:#2A4A61;
+          --color-destructive:#F87171;
+          --color-ring:#38BDF8;
+          --color-warm:#FBBF24;
+          --color-warm-bg:#3A2E10;
+          --shadow-card:0 1px 2px rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.25);
+          --shadow-lift:0 2px 4px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box;}
+      html{scroll-behavior:smooth;}
+      body{
+        margin:0;
+        background:var(--color-background);
+        color:var(--color-foreground);
+        font-family:"Atkinson Hyperlegible","Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        font-size:17px;
+        line-height:1.65;
+        -webkit-font-smoothing:antialiased;
+      }
+      h1,h2,h3{font-family:"Noto Serif SC","Noto Sans SC",serif;line-height:1.3;margin:0;}
+      p{margin:0;}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea,a.btn{min-height:44px;}
+      button{cursor:pointer;font-family:inherit;}
+      :focus-visible{outline:3px solid var(--color-ring);outline-offset:2px;border-radius:4px;}
+      @media (prefers-reduced-motion: reduce){
+        html{scroll-behavior:auto;}
+        *{transition:none !important;animation:none !important;}
+      }
+      .wrap{max-width:1120px;margin:0 auto;padding:0 20px;}
+      /* ---------- top bar ---------- */
+      .topbar{
+        position:sticky;top:0;z-index:40;
+        background:var(--color-card);
+        border-bottom:1px solid var(--color-border);
+      }
+      .topbar-in{display:flex;align-items:center;gap:16px;max-width:1120px;margin:0 auto;padding:10px 20px;}
+      .brand{display:flex;align-items:center;gap:10px;font-family:"Noto Serif SC",serif;font-weight:900;font-size:21px;color:var(--color-foreground);text-decoration:none;white-space:nowrap;}
+      .brand svg{flex:none;}
+      .topnav{display:none;gap:4px;margin-left:auto;}
+      @media(min-width:860px){.topnav{display:flex;}}
+      .topnav button{
+        border:0;background:transparent;color:var(--color-muted-foreground);
+        font-size:16.5px;font-weight:500;padding:10px 16px;border-radius:var(--radius-btn);
+        transition:background .2s,color .2s;
+      }
+      .topnav button:hover{background:var(--color-muted);color:var(--color-foreground);}
+      .topnav button[aria-current="page"]{background:var(--color-primary);color:#fff;}
+      @media (prefers-color-scheme: dark){.topnav button[aria-current="page"]{color:#082F49;}}
+      .demo-note{
+        background:var(--color-warm-bg);color:var(--color-foreground);
+        border-bottom:1px solid var(--color-border);
+        font-size:15px;text-align:center;padding:8px 16px;
+      }
+      .demo-note strong{color:var(--color-warm);}
+      /* ---------- bottom nav (mobile) ---------- */
+      .bottomnav{
+        position:fixed;left:0;right:0;bottom:0;z-index:40;
+        display:flex;background:var(--color-card);border-top:1px solid var(--color-border);
+        padding-bottom:env(safe-area-inset-bottom);
+      }
+      @media(min-width:860px){.bottomnav{display:none;}}
+      .bottomnav button{
+        flex:1;border:0;background:transparent;color:var(--color-muted-foreground);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+        font-size:13.5px;font-weight:500;padding:8px 2px 6px;min-height:56px;
+      }
+      .bottomnav button[aria-current="page"]{color:var(--color-primary);font-weight:700;}
+      main{padding-bottom:96px;}
+      @media(min-width:860px){main{padding-bottom:48px;}}
+      /* ---------- generic ---------- */
+      .view{display:none;}
+      .view.active{display:block;animation:fadein .25s ease;}
+      @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        border-radius:var(--radius-btn);border:1px solid transparent;
+        font-size:17px;font-weight:700;padding:12px 22px;text-decoration:none;
+        transition:transform .18s,box-shadow .18s,background .18s;
+      }
+      .btn:active{transform:scale(.98);}
+      .btn-primary{background:var(--color-accent);color:#fff;}
+      .btn-primary:hover{background:var(--color-accent-dark);box-shadow:var(--shadow-lift);}
+      @media (prefers-color-scheme: dark){.btn-primary{color:#052E16;}}
+      .btn-blue{background:var(--color-primary);color:#fff;}
+      .btn-blue:hover{background:var(--color-primary-dark);box-shadow:var(--shadow-lift);}
+      @media (prefers-color-scheme: dark){.btn-blue{color:#082F49;}}
+      .btn-ghost{background:var(--color-card);color:var(--color-primary);border-color:var(--color-primary);}
+      .btn-ghost:hover{background:var(--color-muted);}
+      .btn-small{padding:8px 16px;font-size:16px;min-height:44px;}
+      .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none;}
+      .card{
+        background:var(--color-card);border:1px solid var(--color-border);
+        border-radius:var(--radius-card);box-shadow:var(--shadow-card);
+      }
+      .chip{
+        display:inline-flex;align-items:center;gap:5px;
+        background:var(--color-muted);color:var(--color-foreground);
+        border-radius:999px;padding:4px 12px;font-size:15px;font-weight:500;line-height:1.5;
+      }
+      .chip-skill{background:#E0F2FE;color:#075985;}
+      @media (prefers-color-scheme: dark){.chip-skill{background:#173F57;color:#BAE6FD;}}
+      .badge{
+        display:inline-flex;align-items:center;gap:5px;border-radius:999px;
+        padding:4px 11px;font-size:14px;font-weight:700;line-height:1.5;white-space:nowrap;
+      }
+      .badge-done{background:#DCFCE7;color:#166534;}
+      .badge-todo{background:var(--color-muted);color:var(--color-muted-foreground);}
+      @media (prefers-color-scheme: dark){.badge-done{background:#14532D;color:#BBF7D0;}}
+      .section{padding:44px 0 8px;}
+      .section-head{margin-bottom:20px;}
+      .section-head h2{font-size:clamp(24px,4.5vw,32px);font-weight:900;margin-bottom:8px;}
+      .section-head p{color:var(--color-muted-foreground);font-size:16.5px;max-width:640px;}
+      label.flabel{display:block;font-weight:700;font-size:16.5px;margin:18px 0 8px;}
+      label.flabel:first-child{margin-top:0;}
+      .fhelp{font-size:14.5px;color:var(--color-muted-foreground);margin-top:6px;}
+      input[type="text"],input[type="number"],input[type="date"],input[type="password"],select,textarea{
+        width:100%;border:1.5px solid var(--color-border);border-radius:var(--radius-btn);
+        background:var(--color-card);color:var(--color-foreground);
+        font-size:17px;font-family:inherit;padding:11px 14px;line-height:1.5;
+      }
+      textarea{resize:vertical;min-height:96px;}
+      input:focus,select:focus,textarea:focus{border-color:var(--color-ring);outline:3px solid var(--color-ring);outline-offset:1px;}
+      .checkrow{display:flex;flex-wrap:wrap;gap:10px;}
+      .checkrow label{
+        display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+        border:1.5px solid var(--color-border);border-radius:999px;padding:9px 16px;
+        font-size:16px;background:var(--color-card);min-height:44px;transition:border-color .15s,background .15s;
+      }
+      .checkrow label:has(input:checked){border-color:var(--color-primary);background:#E0F2FE;color:#075985;font-weight:700;}
+      @media (prefers-color-scheme: dark){.checkrow label:has(input:checked){background:#173F57;color:#BAE6FD;}}
+      .checkrow input{width:19px;height:19px;accent-color:var(--color-primary);}
+      .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+      .stars{color:var(--color-warm);letter-spacing:1px;font-size:16px;}
+      .muted{color:var(--color-muted-foreground);}
+      .toast{
+        position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+        background:var(--color-foreground);color:var(--color-background);
+        padding:13px 22px;border-radius:12px;font-size:16px;font-weight:600;z-index:90;
+        opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:88vw;text-align:center;
+        box-shadow:var(--shadow-lift);
+      }
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+      @media(min-width:860px){.toast{bottom:40px;}}
+      /* ---------- hero & roles ---------- */
+      .hero{padding:52px 0 8px;max-width:760px;}
+      .hero h1{font-size:clamp(34px,7vw,52px);font-weight:900;letter-spacing:.5px;}
+      .hero-sub{margin-top:18px;font-size:18.5px;color:var(--color-muted-foreground);line-height:1.75;}
+      .role-cards{display:grid;gap:16px;margin-top:32px;}
+      @media(min-width:700px){.role-cards{grid-template-columns:1fr 1fr;}}
+      .role-card{
+        text-align:left;background:var(--color-card);border:1px solid var(--color-border);
+        border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:26px;
+        display:flex;flex-direction:column;gap:10px;color:var(--color-foreground);
+        transition:transform .2s,box-shadow .2s;font-size:16px;
+      }
+      .role-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);}
+      .role-ic{width:56px;height:56px;border-radius:14px;background:#E0F2FE;color:var(--color-primary);display:flex;align-items:center;justify-content:center;}
+      @media (prefers-color-scheme: dark){.role-ic{background:#173F57;}}
+      .role-title{font-family:"Noto Serif SC",serif;font-size:21px;font-weight:900;}
+      .role-desc{color:var(--color-muted-foreground);line-height:1.7;}
+      .role-go{color:var(--color-accent);font-weight:700;font-size:17px;margin-top:auto;}
+      @media (prefers-color-scheme: dark){.role-go{color:var(--color-accent);}}
+      /* ---------- trust / steps ---------- */
+      .trust-grid{display:grid;gap:16px;}
+      @media(min-width:860px){.trust-grid{grid-template-columns:repeat(3,1fr);}}
+      .trust-card{padding:26px;position:relative;}
+      .trust-card h3{font-size:20px;font-weight:900;margin:12px 0 8px;}
+      .trust-card p{color:var(--color-muted-foreground);font-size:16px;}
+      .trust-num{
+        width:40px;height:40px;border-radius:50%;background:var(--color-primary);color:#fff;
+        display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;font-family:"Noto Serif SC",serif;
+      }
+      @media (prefers-color-scheme: dark){.trust-num{color:#082F49;}}
+      .trust-note{margin-top:16px;font-size:15.5px;color:var(--color-muted-foreground);border-left:3px solid var(--color-accent);padding-left:12px;}
+      .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:step;}
+      @media(min-width:860px){.steps{grid-template-columns:repeat(4,1fr);}}
+      .steps li{background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:20px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:6px;}
+      .steps strong{font-size:18px;font-family:"Noto Serif SC",serif;}
+      .steps span{color:var(--color-muted-foreground);font-size:15.5px;}
+      .cta-card{padding:32px;text-align:center;}
+      .cta-card h2{font-size:26px;font-weight:900;}
+      .cta-card p{color:var(--color-muted-foreground);margin:10px auto 20px;max-width:520px;}
+      .home-cta{padding-bottom:24px;}
+      /* ---------- filters & cards ---------- */
+      .filter-card{padding:24px;margin-bottom:24px;}
+      .filter-grid{display:grid;gap:4px 18px;}
+      @media(min-width:700px){.filter-grid{grid-template-columns:repeat(2,1fr);}}
+      @media(min-width:1024px){.filter-grid{grid-template-columns:repeat(3,1fr);}}
+      .filter-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap;}
+      .cg-grid{display:grid;gap:16px;}
+      @media(min-width:700px){.cg-grid{grid-template-columns:repeat(2,1fr);}}
+      @media(min-width:1100px){.cg-grid{grid-template-columns:repeat(3,1fr);}}
+      .cg-card{padding:22px;display:flex;flex-direction:column;gap:12px;transition:transform .2s,box-shadow .2s;}
+      .cg-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);}
+      .cg-top{display:flex;gap:14px;align-items:flex-start;}
+      .avatar{
+        width:58px;height:58px;border-radius:50%;flex:none;
+        display:flex;align-items:center;justify-content:center;
+        font-family:"Noto Serif SC",serif;font-size:24px;font-weight:900;color:#fff;
+      }
+      .cg-name{font-family:"Noto Serif SC",serif;font-size:21px;font-weight:900;line-height:1.3;}
+      .cg-meta{font-size:15px;color:var(--color-muted-foreground);}
+      .cg-rate{margin-left:auto;text-align:right;flex:none;}
+      .cg-rate b{font-size:23px;color:var(--color-primary);font-family:"Noto Serif SC",serif;}
+      .cg-rate span{display:block;font-size:13.5px;color:var(--color-muted-foreground);}
+      .cg-skills{display:flex;flex-wrap:wrap;gap:7px;}
+      .cg-badges{display:flex;flex-wrap:wrap;gap:7px;}
+      .cg-intro{font-size:15.5px;color:var(--color-muted-foreground);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+      .cg-foot{margin-top:auto;display:flex;gap:10px;}
+      .cg-foot .btn{flex:1;}
+      .empty-note{padding:36px;text-align:center;color:var(--color-muted-foreground);font-size:17px;}
+      /* ---------- score ring ---------- */
+      .score-wrap{display:flex;align-items:center;gap:14px;background:var(--color-muted);border-radius:12px;padding:12px 16px;}
+      .score-ring{position:relative;width:64px;height:64px;flex:none;}
+      .score-ring svg{transform:rotate(-90deg);}
+      .score-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;font-family:"Noto Serif SC",serif;}
+      .reason-list{margin:0;padding-left:20px;font-size:15.5px;display:flex;flex-direction:column;gap:3px;}
+      .reason-list .bad{color:var(--color-destructive);}
+      /* ---------- forms ---------- */
+      .form-card{padding:26px;margin-bottom:22px;}
+      .form-title{font-size:21px;font-weight:900;margin-bottom:6px;}
+      .form-grid{display:grid;gap:2px 18px;}
+      @media(min-width:700px){.form-grid{grid-template-columns:1fr 1fr;}}
+      .nl-result{margin-top:16px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:16px 18px;font-size:16px;}
+      @media (prefers-color-scheme: dark){.nl-result{background:#0E2A1A;border-color:#166534;}}
+      .nl-result ul{margin:8px 0 0;padding-left:20px;}
+      .ai-card{padding:24px;margin-top:24px;}
+      .ai-card h3{font-size:19px;font-weight:900;}
+      .ai-output{margin-top:16px;background:var(--color-muted);border-radius:12px;padding:16px 18px;font-size:16.5px;line-height:1.75;white-space:pre-wrap;}
+      /* ---------- demand list (join view) ---------- */
+      .demand-list{display:grid;gap:16px;}
+      @media(min-width:700px){.demand-list{grid-template-columns:1fr 1fr;}}
+      .demand-card{padding:22px;display:flex;flex-direction:column;gap:12px;}
+      .demand-card h3{font-size:19px;font-weight:900;font-family:"Noto Serif SC",serif;}
+      /* ---------- modal ---------- */
+      .modal-backdrop{
+        position:fixed;inset:0;background:rgba(8,47,73,.55);z-index:60;
+        display:flex;align-items:flex-end;justify-content:center;padding:0;
+      }
+      .modal-backdrop[hidden]{display:none;}
+      @media(min-width:700px){.modal-backdrop{align-items:center;padding:24px;}}
+      .modal{
+        width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:28px;position:relative;
+        border-radius:20px 20px 0 0;
+      }
+      @media(min-width:700px){.modal{border-radius:20px;}}
+      .modal-close{
+        position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;
+        border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);
+        font-size:17px;display:flex;align-items:center;justify-content:center;
+      }
+      .detail-head{display:flex;gap:16px;align-items:flex-start;padding-right:44px;}
+      .trust-rows{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+      .trust-row{display:flex;gap:12px;align-items:flex-start;background:var(--color-muted);border-radius:12px;padding:13px 16px;}
+      .trust-row p{font-size:15px;color:var(--color-muted-foreground);}
+      .trust-row strong{font-size:16.5px;}
+      .detail-sec{margin-top:22px;}
+      .detail-sec h3{font-size:19px;font-weight:900;margin-bottom:10px;font-family:"Noto Serif SC",serif;}
+      .trial-form{display:grid;gap:2px 14px;}
+      @media(min-width:560px){.trial-form{grid-template-columns:1fr 1fr;}}
+      /* ---------- trials ---------- */
+      .trial-list{display:grid;gap:14px;}
+      @media(min-width:700px){.trial-list{grid-template-columns:1fr 1fr;}}
+      .trial-card{padding:20px;display:flex;flex-direction:column;gap:10px;}
+      .trial-card h3{font-size:18.5px;font-weight:900;font-family:"Noto Serif SC",serif;}
+      .status-pill{display:inline-flex;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;background:#E0F2FE;color:#075985;}
+      .status-pill.done{background:#DCFCE7;color:#166534;}
+      @media (prefers-color-scheme: dark){.status-pill{background:#173F57;color:#BAE6FD;}.status-pill.done{background:#14532D;color:#BBF7D0;}}
+      .trial-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;}
+      .rate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+      .rate-row .star-btn{
+        width:44px;height:44px;border-radius:10px;border:1.5px solid var(--color-border);
+        background:var(--color-card);font-size:21px;color:var(--color-border);line-height:1;
+      }
+      .rate-row .star-btn.on{color:var(--color-warm);border-color:var(--color-warm);}
+      /* ---------- safety ---------- */
+      .safe-grid{display:grid;gap:16px;}
+      @media(min-width:760px){.safe-grid{grid-template-columns:1fr 1fr;}}
+      .safe-card{padding:26px;}
+      .safe-card h3{font-size:20px;font-weight:900;margin-bottom:12px;}
+      .safe-card ul,.safe-card ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;font-size:16px;color:var(--color-muted-foreground);}
+      .safe-card strong{color:var(--color-foreground);}
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="#" data-nav="home" aria-label="银发互助桥 首页">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0369A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c4-1 6-4 9-4s5 3 9 4"/><path d="M6 14V8a3 3 0 0 1 6 0v2"/><path d="M18 14V8a3 3 0 0 0-6 0"/></svg>
+          银发互助桥
+        </a>
+        <nav class="topnav" aria-label="主导航">
+          <button type="button" data-nav="home" aria-current="page">首页</button>
+          <button type="button" data-nav="find">找护工</button>
+          <button type="button" data-nav="publish">发布需求</button>
+          <button type="button" data-nav="join">护工入驻</button>
+          <button type="button" data-nav="safety">安全与规则</button>
+        </nav>
+      </div>
+    </header>
+    <div class="demo-note" role="note">本页为产品演示：<strong>所有护工与家庭信息均为虚构示例</strong>，不涉及真实个人信息；联系方式通过平台内按钮模拟。</div>
+
+    <main>
+      <!-- ================= 首页 ================= -->
+      <section class="view active" id="view-home" aria-label="首页">
+        <div class="wrap">
+          <div class="hero">
+            <h1>退休不退场，<br />陪伴有邻里。</h1>
+            <p class="hero-sub">银发互助桥连接想继续发挥余热的退休工人，和需要人搭把手的家庭。做的不是医疗护理，而是做饭、陪诊、散步、提醒吃药这些日常轻照护——同社区、知根知底、价格实在。</p>
+            <div class="role-cards">
+              <button type="button" class="role-card" data-nav="publish">
+                <span class="role-ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M12 21v-6"/></svg></span>
+                <span class="role-title">我是家庭 · 找护工</span>
+                <span class="role-desc">说清家里老人的情况，平台按技能、时段、距离和预算帮您匹配，并逐条说明为什么合适。</span>
+                <span class="role-go">发布需求 →</span>
+              </button>
+              <button type="button" class="role-card" data-nav="join">
+                <span class="role-ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+                <span class="role-title">我是退休工人 · 找活干</span>
+                <span class="role-desc">登记您会做的事和空闲时间，完成三级认证后，就能看到与您匹配的家庭需求。</span>
+                <span class="role-go">入驻建档 →</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>信任，先于匹配</h2>
+              <p>护工要进别人家门、照顾脆弱的老人，信任是这座桥的桥墩。每位护工都要逐级完成三项认证，未完成的会如实标注「待完成」。</p>
+            </div>
+            <div class="trust-grid">
+              <article class="card trust-card">
+                <span class="trust-num" aria-hidden="true">1</span>
+                <h3>实名认证</h3>
+                <p>身份证实名核验，确认本人身份与年龄，杜绝冒名顶替。这是入驻的最低门槛，未通过不能接单。</p>
+              </article>
+              <article class="card trust-card">
+                <span class="trust-num" aria-hidden="true">2</span>
+                <h3>健康证</h3>
+                <p>上传有效期内的健康证明，确认无传染性疾病、体力能胜任日常照护。过期自动提醒续办。</p>
+              </article>
+              <article class="card trust-card">
+                <span class="trust-num" aria-hidden="true">3</span>
+                <h3>社区背书 + 培训结业</h3>
+                <p>由所在社区居委会出具居住与品行背书，并完成平台轻照护培训（急救常识、服务边界、沟通礼仪）结业考核。</p>
+              </article>
+            </div>
+            <p class="trust-note">信任等级 = 已完成认证数。等级越高，匹配排序越靠前；家庭也可以只筛选「三级全满」的护工。</p>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>怎么用</h2>
+            </div>
+            <ol class="steps">
+              <li><strong>说需求</strong><span>用大白话写一段话，或逐项填写表单，平台整理成结构化需求。</span></li>
+              <li><strong>看匹配</strong><span>系统按技能、时段、距离、预算、信任与口碑算分排序，每条理由都写清楚。</span></li>
+              <li><strong>先试工</strong><span>先约一次试工，双方都觉得合适再长期合作；试工后双向打分。</span></li>
+              <li><strong>长期互助</strong><span>同社区长期陪伴，评价持续累积，信任看得见。</span></li>
+            </ol>
+          </div>
+
+          <div class="section" id="home-trials" hidden>
+            <div class="section-head">
+              <h2>我的试工单</h2>
+              <p>您预约的试工会显示在这里，可以推进状态、完成后双向评价。</p>
+            </div>
+            <div id="trial-list" class="trial-list"></div>
+          </div>
+
+          <div class="section home-cta">
+            <div class="card cta-card">
+              <h2>先看看身边的护工</h2>
+              <p>护工库里是本市各社区的退休工人（演示示例），可以按区域、技能、时段和时薪筛选。</p>
+              <button type="button" class="btn btn-blue" data-nav="find">去找护工</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 找护工 ================= -->
+      <section class="view" id="view-find" aria-label="找护工">
+        <div class="wrap">
+          <div class="section" style="padding-top:32px;">
+            <div class="section-head">
+              <h2>找护工</h2>
+              <p>以下为虚构示例护工。筛选条件会即时生效；点任意一位查看详情、认证情况与预约试工。</p>
+            </div>
+            <form class="card filter-card" id="filter-form" aria-label="筛选护工">
+              <div class="filter-grid">
+                <div>
+                  <label class="flabel" for="f-area">所在区域</label>
+                  <select id="f-area">
+                    <option value="">全部区域</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="flabel" for="f-slot">可工作时段</label>
+                  <select id="f-slot">
+                    <option value="">不限时段</option>
+                    <option>上午</option><option>下午</option><option>晚上</option><option>夜间</option><option>全天</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="flabel" for="f-rate">时薪上限（元/小时）</label>
+                  <select id="f-rate">
+                    <option value="">不限</option>
+                    <option value="26">26 元以内</option>
+                    <option value="30">30 元以内</option>
+                    <option value="35">35 元以内</option>
+                    <option value="40">40 元以内</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="flabel" for="f-trust">信任等级</label>
+                  <select id="f-trust">
+                    <option value="">不限</option>
+                    <option value="3">三级全满</option>
+                    <option value="2">至少两级</option>
+                    <option value="1">至少一级</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="flabel" for="f-sort">排序方式</label>
+                  <select id="f-sort">
+                    <option value="rating">评价分最高</option>
+                    <option value="rate-asc">时薪从低到高</option>
+                    <option value="rate-desc">时薪从高到低</option>
+                    <option value="services">服务次数最多</option>
+                    <option value="trust">信任等级最高</option>
+                  </select>
+                </div>
+              </div>
+              <span class="flabel" id="f-skill-label">需要的技能</span>
+              <div class="checkrow" id="f-skills" role="group" aria-labelledby="f-skill-label"></div>
+              <div class="filter-foot">
+                <span id="f-count" class="muted" role="status"></span>
+                <button type="button" class="btn btn-ghost btn-small" id="f-reset">清除筛选</button>
+              </div>
+            </form>
+            <div id="cg-list" class="cg-grid"></div>
+            <p id="cg-empty" class="empty-note" hidden>没有符合条件的护工，试试放宽时薪或时段条件。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 发布需求 ================= -->
+      <section class="view" id="view-publish" aria-label="发布需求">
+        <div class="wrap">
+          <div class="section" style="padding-top:32px;">
+            <div class="section-head">
+              <h2>发布需求，智能匹配</h2>
+              <p>先用大白话说一段，平台帮您整理成需求单；也可以直接逐项填写。发布后立即按六个维度计算匹配分并逐条说明理由。</p>
+            </div>
+
+            <div class="card form-card">
+              <h3 class="form-title">第一步：大白话描述（可跳过）</h3>
+              <label class="flabel" for="nl-text">把家里的情况说一段话就行</label>
+              <textarea id="nl-text" placeholder="例如：我妈82岁，住幸福里社区，腿脚不太利索，半自理。想找个人上午来做顿午饭，提醒她吃降压药，预算每小时30元以内。"></textarea>
+              <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn btn-blue" id="nl-parse">AI 整理成需求单</button>
+                <span class="fhelp" style="margin:0;">在本地用规则解析：识别服务、时段、预算、区域、年龄与自理程度，整理结果可再修改。</span>
+              </div>
+              <div id="nl-result" class="nl-result" hidden></div>
+            </div>
+
+            <form class="card form-card" id="demand-form">
+              <h3 class="form-title">第二步：确认需求单</h3>
+              <div class="form-grid">
+                <div>
+                  <label class="flabel" for="d-name">您的称呼（化名即可）</label>
+                  <input type="text" id="d-name" placeholder="例如：小陈家" autocomplete="off" />
+                </div>
+                <div>
+                  <label class="flabel" for="d-area">老人所在社区</label>
+                  <select id="d-area"></select>
+                </div>
+                <div>
+                  <label class="flabel" for="d-age">老人年龄</label>
+                  <input type="number" id="d-age" min="55" max="110" placeholder="例如：82" />
+                </div>
+                <div>
+                  <label class="flabel" for="d-care">自理程度</label>
+                  <select id="d-care">
+                    <option value="">请选择</option>
+                    <option>基本自理</option>
+                    <option>半自理</option>
+                    <option>需要较多协助</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="flabel" for="d-slot">需要时段</label>
+                  <select id="d-slot">
+                    <option value="">请选择</option>
+                    <option>上午</option><option>下午</option><option>晚上</option><option>夜间</option><option>全天</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="flabel" for="d-budget">预算上限（元/小时）</label>
+                  <input type="number" id="d-budget" min="10" max="200" placeholder="例如：30" />
+                </div>
+              </div>
+              <span class="flabel" id="d-skill-label">需要的服务（可多选）</span>
+              <div class="checkrow" id="d-skills" role="group" aria-labelledby="d-skill-label"></div>
+              <label class="flabel" for="d-note">特殊要求（选填）</label>
+              <textarea id="d-note" style="min-height:64px;" placeholder="例如：老人耳朵背，说话要大声一点；不吃辣。"></textarea>
+              <div style="margin-top:22px;">
+                <button type="submit" class="btn btn-primary" style="width:100%;">发布需求并查看匹配</button>
+              </div>
+            </form>
+
+            <div id="match-zone" hidden>
+              <div class="section-head" style="margin-top:36px;">
+                <h2 style="font-size:26px;">为您匹配的护工</h2>
+                <p id="match-summary"></p>
+              </div>
+              <div class="card ai-card">
+                <h3>AI 讲解设置（可选）</h3>
+                <p class="fhelp" style="margin-top:4px;">填入任意 OpenAI 兼容接口后，可用大模型把匹配理由讲成一段自然的话。不填则使用规则生成的理由，功能不受影响。密钥只保存在本页面内存中，不上传、不写入本地存储，刷新页面即清除。</p>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div><label class="flabel" for="ai-url">接口地址 Base URL</label><input type="text" id="ai-url" placeholder="https://api.openai.com/v1" autocomplete="off" /></div>
+                  <div><label class="flabel" for="ai-model">模型名</label><input type="text" id="ai-model" placeholder="gpt-4o-mini" autocomplete="off" /></div>
+                  <div><label class="flabel" for="ai-key">API Key</label><input type="password" id="ai-key" placeholder="sk-…" autocomplete="off" /></div>
+                </div>
+                <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost btn-small" id="ai-save">保存到本页</button>
+                  <button type="button" class="btn btn-blue btn-small" id="ai-explain" disabled>用 AI 讲解第一名的匹配理由</button>
+                </div>
+                <div id="ai-output" class="ai-output" hidden></div>
+              </div>
+              <div id="match-list" class="cg-grid" style="margin-top:20px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 护工入驻 ================= -->
+      <section class="view" id="view-join" aria-label="护工入驻">
+        <div class="wrap">
+          <div class="section" style="padding-top:32px;">
+            <div class="section-head">
+              <h2>护工入驻建档</h2>
+              <p>退休工人朋友：填好这张服务卡，您就会出现在护工库里，家庭能搜到您、平台能把合适的家庭需求推给您。认证材料后续在社区服务站线下核验，这里先登记意向。</p>
+            </div>
+            <form class="card form-card" id="join-form">
+              <div class="form-grid">
+                <div>
+                  <label class="flabel" for="j-name">姓名（可填化名）</label>
+                  <input type="text" id="j-name" placeholder="例如：老方" autocomplete="off" />
+                </div>
+                <div>
+                  <label class="flabel" for="j-age">年龄</label>
+                  <input type="number" id="j-age" min="50" max="80" placeholder="例如：63" />
+                </div>
+                <div>
+                  <label class="flabel" for="j-job">退休前职业</label>
+                  <input type="text" id="j-job" placeholder="例如：纺织厂工人" autocomplete="off" />
+                </div>
+                <div>
+                  <label class="flabel" for="j-area">所在社区</label>
+                  <select id="j-area"></select>
+                </div>
+                <div>
+                  <label class="flabel" for="j-rate">期望时薪（元/小时）</label>
+                  <input type="number" id="j-rate" min="10" max="200" placeholder="例如：28" />
+                </div>
+              </div>
+              <span class="flabel" id="j-skill-label">我会做的服务（可多选）</span>
+              <div class="checkrow" id="j-skills" role="group" aria-labelledby="j-skill-label"></div>
+              <span class="flabel" id="j-slot-label">我方便的时段（可多选）</span>
+              <div class="checkrow" id="j-slots" role="group" aria-labelledby="j-slot-label"></div>
+              <span class="flabel" id="j-trust-label">我已完成的认证（如实勾选，后续线下核验）</span>
+              <div class="checkrow" id="j-trust" role="group" aria-labelledby="j-trust-label">
+                <label><input type="checkbox" value="id" /> 实名认证</label>
+                <label><input type="checkbox" value="health" /> 健康证</label>
+                <label><input type="checkbox" value="community" /> 社区背书+培训结业</label>
+              </div>
+              <label class="flabel" for="j-intro">自我介绍</label>
+              <textarea id="j-intro" style="min-height:72px;" placeholder="例如：退休前在厂里食堂干了二十年，做饭干净利索，自家老人也是我照顾的。"></textarea>
+              <div style="margin-top:22px;">
+                <button type="submit" class="btn btn-primary" style="width:100%;">提交建档，发布我的服务卡</button>
+              </div>
+            </form>
+
+            <div id="join-result" hidden>
+              <div class="section-head" style="margin-top:36px;">
+                <h2 style="font-size:26px;">与我匹配的家庭需求</h2>
+                <p>按同一套规则为您计算：技能、时段、距离、预算、信任与口碑。含平台示例需求与家庭刚发布的需求。</p>
+              </div>
+              <div id="join-matches" class="demand-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 安全与规则 ================= -->
+      <section class="view" id="view-safety" aria-label="安全与规则">
+        <div class="wrap">
+          <div class="section" style="padding-top:32px;">
+            <div class="section-head">
+              <h2>安全与规则</h2>
+              <p>把边界说在前面，是对老人、家庭和护工三方的保护。以下规则在原型中以页面形式呈现，正式运营时将写入双方协议。</p>
+            </div>
+            <div class="safe-grid">
+              <article class="card safe-card">
+                <h3>服务边界：只做轻照护</h3>
+                <ul>
+                  <li><strong>可以做：</strong>做饭、打扫、陪诊陪检、散步陪伴、提醒服药、推轮椅、夜间陪护、聊天解闷。</li>
+                  <li><strong>不做医疗护理：</strong>不打针、不输液、不换药、不做康复治疗、不判断病情。老人身体不适，第一时间联系家属并拨打 120。</li>
+                  <li><strong>不代管钱财：</strong>不保管银行卡、存折与大额现金；代买日用品须保留小票、当日结清。</li>
+                  <li><strong>提醒服药≠配药：</strong>只按家属写好的清单提醒，不自行增减药量。</li>
+                </ul>
+              </article>
+              <article class="card safe-card">
+                <h3>保险说明</h3>
+                <ul>
+                  <li>正式运营时，每笔订单自动附带<strong>家政服务责任险与意外险</strong>，覆盖服务期间的人身意外与第三方责任。</li>
+                  <li>试工同样在保障范围内，不签长期协议也可以先试一次。</li>
+                  <li>本演示页面不产生真实订单与保单，保险条款以正式上线时公布的版本为准，不在此夸大保额。</li>
+                </ul>
+              </article>
+              <article class="card safe-card">
+                <h3>纠纷处理流程</h3>
+                <ol>
+                  <li>先在平台内留言沟通，保留文字记录；</li>
+                  <li>谈不拢时申请平台客服介入，3 个工作日内给出调解意见；</li>
+                  <li>涉及人身或财产损失的，先报警、就医，平台配合提供订单与认证记录；</li>
+                  <li>确认违规的一方将被降级或清退，记录同步到信任档案。</li>
+                </ol>
+              </article>
+              <article class="card safe-card">
+                <h3>紧急联系人机制</h3>
+                <ul>
+                  <li>家庭下单时必须填写一位<strong>紧急联系人</strong>（家属），护工端一键可达（通过平台转接，不暴露真实号码）。</li>
+                  <li>护工入驻时也登记一位紧急联系人，服务期间突发状况平台可双向通知。</li>
+                  <li>夜间陪护订单额外要求：家庭保持电话畅通，护工每晚在平台打卡报平安。</li>
+                </ul>
+              </article>
+              <article class="card safe-card">
+                <h3>费用与结算</h3>
+                <ul>
+                  <li>时薪由护工明码标价，家庭按实际服务时长结算，平台不加价。</li>
+                  <li>先试工、后长期：试工不满意不产生长期义务。</li>
+                  <li>禁止私下绕过平台交易——脱离平台的订单不受保险与纠纷机制保护。</li>
+                </ul>
+              </article>
+              <article class="card safe-card">
+                <h3>隐私保护</h3>
+                <ul>
+                  <li>双方真实电话号码不直接展示，联系一律通过平台转接或站内按钮。</li>
+                  <li>老人的健康情况只对已确认接单的护工可见，不公开在护工库页面。</li>
+                  <li>本演示中的人物与需求均为虚构示例。</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 护工详情 -->
+    <div class="modal-backdrop" id="detail-backdrop" hidden>
+      <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="detail-name" id="detail-modal">
+        <button type="button" class="modal-close" id="detail-close" aria-label="关闭详情">✕</button>
+        <div id="detail-body"></div>
+      </div>
+    </div>
+
+    <nav class="bottomnav" aria-label="底部导航">
+      <button type="button" data-nav="home" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>首页</button>
+      <button type="button" data-nav="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>找护工</button>
+      <button type="button" data-nav="publish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>发布需求</button>
+      <button type="button" data-nav="join"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>护工入驻</button>
+      <button type="button" data-nav="safety"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>安全规则</button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+      /* ============ 基础数据（全部为虚构示例） ============ */
+      var SKILLS = ["做饭","陪诊","散步陪伴","提醒服药","夜间陪护","推轮椅","聊天陪伴"];
+      var SLOTS = ["上午","下午","晚上","夜间","全天"];
+      var AREAS = [
+        {name:"幸福里社区", district:"中心区"},
+        {name:"和平里社区", district:"中心区"},
+        {name:"梧桐苑社区", district:"东区"},
+        {name:"滨江花园社区", district:"南区"},
+        {name:"向阳新村", district:"西区"},
+        {name:"翠湖社区", district:"北区"}
+      ];
+      function areaDistrict(name){ for (var i=0;i<AREAS.length;i++) if (AREAS[i].name===name) return AREAS[i].district; return ""; }
+
+      var caregivers = [
+        {id:1, name:"王秀英", age:62, job:"纺织厂挡车工", area:"幸福里社区", skills:["做饭","提醒服药","聊天陪伴"], slots:["上午","下午"], rate:28, trust:{id:true,health:true,community:true}, rating:4.9, ratingCount:37, services:86, intro:"退休前在纺织厂干了三十多年。自家老母亲就是我照顾走的，做饭、提醒吃药都有耐心，爱跟老人聊天解闷。"},
+        {id:2, name:"李建国", age:65, job:"机械厂钳工", area:"梧桐苑社区", skills:["推轮椅","散步陪伴","陪诊"], slots:["上午","下午","全天"], rate:30, trust:{id:true,health:true,community:true}, rating:4.8, ratingCount:29, services:64, intro:"钳工出身，手稳力气足，推轮椅、扶老人上下楼都没问题。陪诊跑医院流程熟，挂号取药不让人操心。"},
+        {id:3, name:"张桂兰", age:60, job:"单位食堂厨师", area:"滨江花园社区", skills:["做饭","夜间陪护"], slots:["晚上","夜间"], rate:35, trust:{id:true,health:true,community:false}, rating:4.7, ratingCount:18, services:41, intro:"在食堂掌勺二十年，清淡口、软烂口都拿手，糖尿病餐也能搭配。晚上睡得轻，适合陪夜。"},
+        {id:4, name:"刘国强", age:67, job:"公交司机", area:"向阳新村", skills:["陪诊","散步陪伴","推轮椅"], slots:["上午","全天"], rate:26, trust:{id:true,health:true,community:true}, rating:4.6, ratingCount:24, services:52, intro:"开了二十多年公交，全市医院路线门儿清。性格稳当，陪老人看病、散步都让人放心。"},
+        {id:5, name:"陈玉珍", age:63, job:"百货公司售货员", area:"翠湖社区", skills:["聊天陪伴","提醒服药","做饭"], slots:["下午","晚上"], rate:25, trust:{id:true,health:true,community:false}, rating:4.8, ratingCount:16, services:38, intro:"当售货员时就是热心肠，嘴甜会说话。陪老人聊天、读报、打毛衣，一下午不知不觉就过去了。"},
+        {id:6, name:"赵德胜", age:68, job:"建筑工人", area:"和平里社区", skills:["夜间陪护","推轮椅"], slots:["夜间","晚上"], rate:38, trust:{id:true,health:false,community:false}, rating:4.5, ratingCount:9, services:19, intro:"工地上干了一辈子，身体硬朗，夜里醒得快。健康证正在补办中，办好就更新。"},
+        {id:7, name:"孙美华", age:61, job:"幼儿园保育员", area:"幸福里社区", skills:["做饭","聊天陪伴","提醒服药"], slots:["上午","下午","晚上"], rate:27, trust:{id:true,health:true,community:true}, rating:5.0, ratingCount:41, services:93, intro:"做过保育员，照顾人细心。做饭讲究营养搭配，提醒吃药会记在本子上，一次不落。"},
+        {id:8, name:"周长海", age:66, job:"铁路工人", area:"梧桐苑社区", skills:["陪诊","夜间陪护"], slots:["全天","夜间"], rate:32, trust:{id:true,health:true,community:false}, rating:4.4, ratingCount:12, services:27, intro:"铁路上夜班上惯了，守夜不犯困。陪诊、陪夜都可以，时间灵活。"},
+        {id:9, name:"吴月娥", age:64, job:"邮局营业员", area:"滨江花园社区", skills:["散步陪伴","聊天陪伴"], slots:["上午","下午"], rate:24, trust:{id:true,health:true,community:true}, rating:4.9, ratingCount:26, services:58, intro:"爱走路爱说话，每天自己走一万步。陪老人散步、买菜、逛公园，节奏慢、不催人。"},
+        {id:10, name:"郑有福", age:69, job:"煤矿工人", area:"向阳新村", skills:["推轮椅","夜间陪护","散步陪伴"], slots:["晚上","夜间"], rate:30, trust:{id:true,health:false,community:false}, rating:4.3, ratingCount:6, services:12, intro:"井下干了三十年，吃苦耐劳。刚入驻不久，认证在陆续补办，先接离家近的活。"},
+        {id:11, name:"林小梅", age:59, job:"服装厂车工", area:"翠湖社区", skills:["做饭","陪诊","提醒服药"], slots:["上午","下午","全天"], rate:29, trust:{id:true,health:true,community:true}, rating:4.8, ratingCount:31, services:71, intro:"手脚麻利，眼里有活。陪我母亲看病多年，各科室流程都熟，做饭清淡合口。"},
+        {id:12, name:"徐根宝", age:65, job:"码头工人", area:"和平里社区", skills:["散步陪伴","推轮椅","陪诊"], slots:["上午","下午"], rate:28, trust:{id:true,health:true,community:false}, rating:4.6, ratingCount:15, services:33, intro:"力气大，扶老人起身、上下床稳当。话不多但靠谱，交代的事都记在心里。"},
+        {id:13, name:"何春花", age:62, job:"供销社职员", area:"幸福里社区", skills:["夜间陪护","聊天陪伴"], slots:["夜间","晚上"], rate:33, trust:{id:true,health:true,community:false}, rating:4.7, ratingCount:20, services:45, intro:"专做陪夜。夜里每两小时起来看一次，老人起夜我扶着，家属能睡个整觉。"},
+        {id:14, name:"马俊杰", age:63, job:"电厂电工", area:"梧桐苑社区", skills:["陪诊","提醒服药","散步陪伴"], slots:["下午","晚上"], rate:27, trust:{id:true,health:true,community:true}, rating:4.8, ratingCount:22, services:49, intro:"电工出身，顺手能帮着看看灯泡、水龙头的小毛病（不收费）。提醒吃药用手机定闹钟，准时准点。"}
+      ];
+
+      var demands = [
+        {id:101, family:"小陈家", area:"幸福里社区", elderAge:82, care:"半自理", skills:["做饭","提醒服药"], slot:"上午", budget:30, note:"老人耳朵有点背，说话请大声些。", mine:false},
+        {id:102, family:"刘女士家", area:"梧桐苑社区", elderAge:78, care:"基本自理", skills:["陪诊","推轮椅"], slot:"上午", budget:35, note:"每月去市二院复查两次，需要陪同。", mine:false},
+        {id:103, family:"高先生家", area:"滨江花园社区", elderAge:85, care:"半自理", skills:["夜间陪护"], slot:"夜间", budget:40, note:"老人夜里起夜频繁，需要有人扶。", mine:false},
+        {id:104, family:"罗奶奶家属", area:"翠湖社区", elderAge:80, care:"基本自理", skills:["散步陪伴","聊天陪伴"], slot:"下午", budget:25, note:"老人爱聊天，最好是能说会道的。", mine:false}
+      ];
+
+      var trials = [];
+      var myCaregiverId = null;
+      var currentDemand = null;
+      var aiConfig = {url:"", key:"", model:""};
+      var nextCgId = 100, nextDemandId = 200, nextTrialId = 1;
+
+      /* ============ 工具 ============ */
+      function $(s, r){ return (r||document).querySelector(s); }
+      function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+      function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+      var AV_COLORS = ["#0369A1","#0F766E","#B45309","#15803D","#7C3AED","#BE185D","#0E7490","#A16207"];
+      function avColor(name){ var h=0; for (var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0; return AV_COLORS[h%AV_COLORS.length]; }
+      function trustLevel(cg){ return (cg.trust.id?1:0)+(cg.trust.health?1:0)+(cg.trust.community?1:0); }
+      function trustBadges(cg){
+        function b(ok, label){ return '<span class="badge '+(ok?"badge-done":"badge-todo")+'">'+(ok?"✓ ":"")+label+(ok?"":" · 待完成")+'</span>'; }
+        return b(cg.trust.id,"实名认证")+b(cg.trust.health,"健康证")+b(cg.trust.community,"社区背书+培训");
+      }
+      function starsText(r){ var full=Math.round(r); var s=""; for (var i=0;i<5;i++) s += i<full?"★":"☆"; return s; }
+      function ratingHtml(cg){
+        if (!cg.ratingCount) return '<span class="muted">新入驻 · 暂无评价</span>';
+        return '<span class="stars" aria-hidden="true">'+starsText(cg.rating)+'</span> <strong>'+cg.rating.toFixed(1)+'</strong> <span class="muted">（'+cg.ratingCount+' 条评价）</span>';
+      }
+      var toastTimer=null;
+      function toast(msg){
+        var t=$("#toast"); t.textContent=msg; t.classList.add("show");
+        clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 3200);
+      }
+
+      /* ============ 导航 ============ */
+      function go(view){
+        $$(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+view); });
+        $$("[data-nav]").forEach(function(b){
+          if (b.classList.contains("brand")) return;
+          if (b.getAttribute("data-nav")===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+        });
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+      document.addEventListener("click", function(e){
+        var navBtn = e.target.closest("[data-nav]");
+        if (navBtn){ e.preventDefault(); go(navBtn.getAttribute("data-nav")); }
+      });
+
+      /* ============ 匹配引擎 ============ */
+      function matchScore(cg, d){
+        var reasons=[], warnings=[], score=0;
+        /* 技能 30 */
+        var need = d.skills||[];
+        if (!need.length){ score+=30; reasons.push("未指定技能，按全技能计分"); }
+        else {
+          var hit = need.filter(function(s){ return cg.skills.indexOf(s)>=0; });
+          var sp = Math.round(hit.length/need.length*30);
+          score+=sp;
+          if (hit.length) reasons.push("技能命中 "+hit.length+"/"+need.length+" 项："+hit.join("、")+"（+"+sp+" 分）");
+          var miss = need.filter(function(s){ return cg.skills.indexOf(s)<0; });
+          if (miss.length) warnings.push("缺少技能："+miss.join("、"));
+        }
+        /* 时段 20 */
+        var slotOk = cg.slots.indexOf(d.slot)>=0 || cg.slots.indexOf("全天")>=0 || d.slot==="全天";
+        if (slotOk){ score+=20; reasons.push("时段契合："+d.slot+"有空（+20 分）"); }
+        else warnings.push("时段不合：对方需要"+d.slot+"，护工可约 "+cg.slots.join("、"));
+        /* 区域 15 */
+        if (cg.area===d.area){ score+=15; reasons.push("同社区："+cg.area+"（+15 分）"); }
+        else if (areaDistrict(cg.area)===areaDistrict(d.area) && areaDistrict(d.area)){ score+=10; reasons.push("同片区：同在"+areaDistrict(d.area)+"（+10 分）"); }
+        else { score+=4; reasons.push("跨片区：护工在"+cg.area+"（+4 分）"); warnings.push("距离较远，通勤时间较长"); }
+        /* 预算 15 */
+        if (d.budget){
+          if (cg.rate<=d.budget){ score+=15; reasons.push("时薪 "+cg.rate+" 元在预算 "+d.budget+" 元内（+15 分）"); }
+          else if (cg.rate<=Math.ceil(d.budget*1.1)){ score+=8; reasons.push("时薪 "+cg.rate+" 元略高于预算 "+d.budget+" 元（+8 分）"); warnings.push("时薪略超预算，可协商"); }
+          else { warnings.push("时薪 "+cg.rate+" 元超出预算 "+d.budget+" 元"); }
+        } else { score+=15; reasons.push("未设预算上限（+15 分）"); }
+        /* 信任 10 */
+        var tl = trustLevel(cg), tp = Math.round(tl/3*10);
+        score+=tp; reasons.push("信任等级 "+tl+"/3 级（+"+tp+" 分）");
+        if (tl<3) warnings.push("认证未满级，请查看待完成项");
+        /* 口碑 10 */
+        if (!cg.ratingCount){ score+=5; reasons.push("新入驻，暂无评价（+5 分）"); }
+        else { var rp=Math.max(0, Math.min(10, Math.round((cg.rating-3)/2*10))); score+=rp; reasons.push("评价 "+cg.rating.toFixed(1)+" 分 · 已服务 "+cg.services+" 次（+"+rp+" 分）"); }
+        return {score: Math.min(100, score), reasons:reasons, warnings:warnings};
+      }
+      function scoreRing(score){
+        var c = 2*Math.PI*26, off = c*(1-score/100);
+        var color = score>=75 ? "var(--color-accent)" : (score>=55 ? "var(--color-primary)" : "var(--color-warm)");
+        return '<div class="score-ring" role="img" aria-label="匹配分 '+score+' 分"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--color-border)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><span class="score-num">'+score+'</span></div>';
+      }
+
+      /* ============ 护工卡片 ============ */
+      function caregiverCard(cg, match){
+        var html = '<article class="card cg-card">';
+        html += '<div class="cg-top"><div class="avatar" style="background:'+avColor(cg.name)+'" aria-hidden="true">'+esc(cg.name.charAt(0))+'</div>';
+        html += '<div><div class="cg-name">'+esc(cg.name)+(cg.mine?' <span class="badge badge-done">我发布的</span>':'')+'</div>';
+        html += '<div class="cg-meta">'+cg.age+' 岁 · 原'+esc(cg.job)+'<br />'+esc(cg.area)+'（'+areaDistrict(cg.area)+'）</div></div>';
+        html += '<div class="cg-rate"><b>'+cg.rate+'</b> 元<span>每小时</span></div></div>';
+        html += '<div class="cg-skills">'+cg.skills.map(function(s){ return '<span class="chip chip-skill">'+s+'</span>'; }).join("")+'</div>';
+        html += '<div class="cg-meta">可约时段：'+cg.slots.join(" · ")+'</div>';
+        html += '<div>'+ratingHtml(cg)+'</div>';
+        html += '<div class="cg-badges">'+trustBadges(cg)+'</div>';
+        if (match){
+          html += '<div class="score-wrap">'+scoreRing(match.score)+'<div><strong>匹配分 '+match.score+' / 100</strong><div class="muted" style="font-size:14.5px;">技能 · 时段 · 距离 · 预算 · 信任 · 口碑</div></div></div>';
+          html += '<ul class="reason-list">'+match.reasons.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join("")+match.warnings.map(function(w){ return '<li class="bad">'+esc(w)+'</li>'; }).join("")+'</ul>';
+        } else {
+          html += '<p class="cg-intro">'+esc(cg.intro)+'</p>';
+        }
+        html += '<div class="cg-foot"><button type="button" class="btn btn-ghost" data-detail="'+cg.id+'">查看详情</button>';
+        html += '<button type="button" class="btn btn-primary" data-detail="'+cg.id+'" data-book="1">预约试工</button></div>';
+        html += '</article>';
+        return html;
+      }
+
+      /* ============ 找护工：筛选 ============ */
+      function buildSkillChecks(containerId, prefix){
+        var box = document.getElementById(containerId);
+        box.innerHTML = SKILLS.map(function(s){
+          return '<label><input type="checkbox" class="'+prefix+'-skill" value="'+s+'" /> '+s+'</label>';
+        }).join("");
+      }
+      function checkedValues(cls){ return $$("."+cls).filter(function(i){ return i.checked; }).map(function(i){ return i.value; }); }
+
+      function renderFind(){
+        var area = $("#f-area").value, slot = $("#f-slot").value,
+            rate = parseInt($("#f-rate").value||"",10), trustMin = parseInt($("#f-trust").value||"",10),
+            sort = $("#f-sort").value, skills = checkedValues("f-skill");
+        var list = caregivers.filter(function(cg){
+          if (area && cg.area!==area) return false;
+          if (slot && !(cg.slots.indexOf(slot)>=0 || cg.slots.indexOf("全天")>=0)) return false;
+          if (rate && cg.rate>rate) return false;
+          if (trustMin && trustLevel(cg)<trustMin) return false;
+          if (skills.length && !skills.every(function(s){ return cg.skills.indexOf(s)>=0; })) return false;
+          return true;
+        });
+        list.sort(function(a,b){
+          if (sort==="rating") return (b.rating||0)-(a.rating||0) || b.services-a.services;
+          if (sort==="rate-asc") return a.rate-b.rate;
+          if (sort==="rate-desc") return b.rate-a.rate;
+          if (sort==="services") return b.services-a.services;
+          if (sort==="trust") return trustLevel(b)-trustLevel(a) || (b.rating||0)-(a.rating||0);
+          return 0;
+        });
+        $("#cg-list").innerHTML = list.map(function(cg){ return caregiverCard(cg, null); }).join("");
+        $("#cg-empty").hidden = list.length>0;
+        $("#f-count").textContent = "共找到 "+list.length+" 位护工（示例数据）";
+      }
+
+      /* ============ 护工详情 + 预约试工 ============ */
+      var detailCgId = null;
+      function openDetail(id, focusBook){
+        var cg = caregivers.filter(function(c){ return c.id===id; })[0];
+        if (!cg) return;
+        detailCgId = id;
+        var today = new Date(); var iso = today.toISOString().slice(0,10);
+        function trow(ok, title, desc){
+          return '<div class="trust-row"><span class="badge '+(ok?"badge-done":"badge-todo")+'" style="margin-top:2px;">'+(ok?"已完成":"待完成")+'</span><div><strong>'+title+'</strong><p>'+desc+'</p></div></div>';
+        }
+        var html = '<div class="detail-head"><div class="avatar" style="background:'+avColor(cg.name)+';width:68px;height:68px;font-size:28px;" aria-hidden="true">'+esc(cg.name.charAt(0))+'</div>';
+        html += '<div><h2 id="detail-name" style="font-size:26px;font-weight:900;">'+esc(cg.name)+'</h2>';
+        html += '<div class="cg-meta">'+cg.age+' 岁 · 原'+esc(cg.job)+' · '+esc(cg.area)+'（'+areaDistrict(cg.area)+'）</div>';
+        html += '<div style="margin-top:4px;">'+ratingHtml(cg)+' · 已服务 '+cg.services+' 次</div></div></div>';
+        html += '<div class="detail-sec"><h3>会做的服务</h3><div class="cg-skills">'+cg.skills.map(function(s){ return '<span class="chip chip-skill">'+s+'</span>'; }).join("")+'</div>';
+        html += '<p style="margin-top:10px;">可约时段：'+cg.slots.join(" · ")+'　|　期望时薪：<strong>'+cg.rate+' 元/小时</strong></p></div>';
+        html += '<div class="detail-sec"><h3>自我介绍</h3><p>'+esc(cg.intro)+'</p></div>';
+        html += '<div class="detail-sec"><h3>信任认证（'+trustLevel(cg)+' / 3 级）</h3><div class="trust-rows">';
+        html += trow(cg.trust.id, "一级 · 实名认证", "身份证实名核验通过，确认本人身份与年龄。未通过实名者不能在平台接单。");
+        html += trow(cg.trust.health, "二级 · 健康证", "有效期内的健康证明，确认无传染性疾病、体力可胜任日常照护。");
+        html += trow(cg.trust.community, "三级 · 社区背书 + 培训结业", "居委会出具居住与品行背书，并完成轻照护培训（急救常识、服务边界、沟通礼仪）结业考核。");
+        html += '</div></div>';
+        html += '<div class="detail-sec"><h3>预约试工</h3><p class="muted" style="font-size:15.5px;margin-bottom:12px;">先试一次再决定长不长期。选好日期和时段生成试工单，之后可在首页「我的试工单」里推进状态与评价。联系方式通过平台转接，不显示真实号码。</p>';
+        html += '<form id="trial-form" class="trial-form"><div><label class="flabel" for="t-date">试工日期</label><input type="date" id="t-date" min="'+iso+'" value="'+iso+'" required /></div>';
+        html += '<div><label class="flabel" for="t-slot">试工时段</label><select id="t-slot">'+cg.slots.map(function(s){ return '<option>'+s+'</option>'; }).join("")+'</select></div>';
+        html += '<div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="submit" class="btn btn-primary">生成试工单</button>';
+        html += '<button type="button" class="btn btn-ghost" id="t-contact">通过平台联系</button></div></form></div>';
+        $("#detail-body").innerHTML = html;
+        $("#detail-backdrop").hidden = false;
+        document.body.style.overflow = "hidden";
+        $("#detail-close").focus();
+        $("#trial-form").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var tr = {id: nextTrialId++, cgId: cg.id, cgName: cg.name, date: $("#t-date").value, slot: $("#t-slot").value, status:"待确认", famRating:0, cgRating:0};
+          trials.push(tr);
+          renderTrials();
+          closeDetail();
+          toast("试工单已生成："+cg.name+" · "+tr.date+" "+tr.slot+"，状态「待确认」");
+          go("home");
+          setTimeout(function(){ var el=$("#home-trials"); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 80);
+        });
+        $("#t-contact").addEventListener("click", function(){ toast("已通过平台向 "+cg.name+" 发送联系请求（演示：不显示真实号码）"); });
+        if (focusBook){ setTimeout(function(){ var d=$("#t-date"); if (d) d.focus(); }, 60); }
+      }
+      function closeDetail(){ $("#detail-backdrop").hidden = true; document.body.style.overflow = ""; detailCgId = null; }
+      $("#detail-close").addEventListener("click", closeDetail);
+      $("#detail-backdrop").addEventListener("click", function(e){ if (e.target===this) closeDetail(); });
+      document.addEventListener("keydown", function(e){ if (e.key==="Escape" && !$("#detail-backdrop").hidden) closeDetail(); });
+      document.addEventListener("click", function(e){
+        var b = e.target.closest("[data-detail]");
+        if (b) openDetail(parseInt(b.getAttribute("data-detail"),10), b.hasAttribute("data-book"));
+      });
+
+      /* ============ 试工单状态流转 + 双向评价 ============ */
+      function starRow(trialId, kind, current){
+        var html = '<span class="rate-row" role="group" aria-label="打分">';
+        for (var i=1;i<=5;i++) html += '<button type="button" class="star-btn'+(i<=current?" on":"")+'" data-rate="'+trialId+':'+kind+':'+i+'" aria-label="'+i+' 星">★</button>';
+        html += '</span>';
+        return html;
+      }
+      function renderTrials(){
+        var zone = $("#home-trials");
+        zone.hidden = trials.length===0;
+        $("#trial-list").innerHTML = trials.map(function(tr){
+          var cg = caregivers.filter(function(c){ return c.id===tr.cgId; })[0];
+          var html = '<article class="card trial-card"><h3>'+esc(tr.cgName)+' · 试工单</h3>';
+          html += '<div class="cg-meta">'+esc(tr.date)+' · '+esc(tr.slot)+'时段　<span class="status-pill'+(tr.status==="已完成"?" done":"")+'">'+tr.status+'</span></div>';
+          html += '<div class="trial-actions">';
+          if (tr.status==="待确认") html += '<button type="button" class="btn btn-blue btn-small" data-trial-act="'+tr.id+':confirm">模拟护工确认</button><span class="fhelp" style="margin:0;">演示中由您代护工确认，真实流程由护工在自己手机上点确认。</span>';
+          if (tr.status==="已确认") html += '<button type="button" class="btn btn-primary btn-small" data-trial-act="'+tr.id+':done">标记试工完成</button>';
+          html += '</div>';
+          if (tr.status==="已完成"){
+            html += '<div><strong>家庭给护工打分</strong>'+(tr.famRating? ' <span class="stars">'+starsText(tr.famRating)+'</span> '+tr.famRating+' 星' : '')+'<div style="margin-top:6px;">'+starRow(tr.id,"fam",tr.famRating)+'</div>';
+            if (tr.famRating && cg) html += '<p class="fhelp">已计入 '+esc(cg.name)+' 的评价：现 '+cg.rating.toFixed(1)+' 分（'+cg.ratingCount+' 条）</p>';
+            html += '</div>';
+            html += '<div><strong>护工给家庭打分</strong>'+(tr.cgRating? ' <span class="stars">'+starsText(tr.cgRating)+'</span> '+tr.cgRating+' 星' : '')+'<div style="margin-top:6px;">'+starRow(tr.id,"cg",tr.cgRating)+'</div></div>';
+            if (tr.famRating && tr.cgRating) html += '<p class="fhelp">双向评价完成。这次试工的记录会进入双方的信任档案。</p>';
+          }
+          html += '</article>';
+          return html;
+        }).join("");
+      }
+      document.addEventListener("click", function(e){
+        var act = e.target.closest("[data-trial-act]");
+        if (act){
+          var p = act.getAttribute("data-trial-act").split(":");
+          var tr = trials.filter(function(t){ return t.id===parseInt(p[0],10); })[0];
+          if (!tr) return;
+          if (p[1]==="confirm"){ tr.status="已确认"; toast("护工已确认试工"); }
+          if (p[1]==="done"){ tr.status="已完成"; toast("试工已完成，请双方打分评价"); }
+          renderTrials(); return;
+        }
+        var rate = e.target.closest("[data-rate]");
+        if (rate){
+          var q = rate.getAttribute("data-rate").split(":");
+          var t2 = trials.filter(function(t){ return t.id===parseInt(q[0],10); })[0];
+          if (!t2) return;
+          var val = parseInt(q[2],10);
+          if (q[1]==="fam"){
+            if (t2.famRating){ toast("家庭评分已提交，不能重复打分"); return; }
+            t2.famRating = val;
+            var cg = caregivers.filter(function(c){ return c.id===t2.cgId; })[0];
+            if (cg){
+              cg.rating = (cg.rating*cg.ratingCount + val)/(cg.ratingCount+1);
+              cg.ratingCount += 1; cg.services += 1;
+              renderFind();
+            }
+            toast("已给护工打 "+val+" 星，评价分已更新");
+          } else {
+            t2.cgRating = val; toast("护工已给家庭打 "+val+" 星");
+          }
+          renderTrials();
+        }
+      });
+
+      /* ============ 大白话 AI 整理（本地规则解析） ============ */
+      var NL_SKILL_KEYS = [
+        ["做饭", ["做饭","做菜","午饭","晚饭","早饭","烧饭","一日三餐"]],
+        ["陪诊", ["陪诊","看病","医院","复查","挂号","体检"]],
+        ["散步陪伴", ["散步","遛弯","走路","逛公园"]],
+        ["提醒服药", ["吃药","服药","降压药","提醒药","药"]],
+        ["夜间陪护", ["陪夜","守夜","夜里","夜间","起夜"]],
+        ["推轮椅", ["轮椅"]],
+        ["聊天陪伴", ["聊天","解闷","说话","陪聊","读报"]]
+      ];
+      function parseNL(text){
+        var found = {skills:[], slot:"", budget:null, age:null, area:"", care:""};
+        NL_SKILL_KEYS.forEach(function(pair){ if (pair[1].some(function(k){ return text.indexOf(k)>=0; })) found.skills.push(pair[0]); });
+        if (/夜里|夜间|守夜|陪夜|起夜/.test(text)) found.slot="夜间";
+        else if (/上午|早上|早晨/.test(text)) found.slot="上午";
+        else if (/下午/.test(text)) found.slot="下午";
+        else if (/晚上|傍晚/.test(text)) found.slot="晚上";
+        else if (/全天|整天|一整天/.test(text)) found.slot="全天";
+        var bm = text.match(/(\d{2,3})\s*(元|块)/); if (bm) found.budget = parseInt(bm[1],10);
+        var am = text.match(/(\d{2,3})\s*岁/); if (am) found.age = parseInt(am[1],10);
+        var areaKeys = [["幸福里","幸福里社区"],["和平里","和平里社区"],["梧桐苑","梧桐苑社区"],["滨江花园","滨江花园社区"],["向阳","向阳新村"],["翠湖","翠湖社区"]];
+        areaKeys.forEach(function(pair){ if (text.indexOf(pair[0])>=0) found.area = pair[1]; });
+        if (/不能自理|需要较多|卧床/.test(text)) found.care="需要较多协助";
+        else if (/半自理|腿脚|不利索|不太利索/.test(text)) found.care="半自理";
+        else if (/基本自理|能自理|自己能/.test(text)) found.care="基本自理";
+        return found;
+      }
+      $("#nl-parse").addEventListener("click", function(){
+        var text = $("#nl-text").value.trim();
+        if (!text){ toast("请先写一段家里的情况"); $("#nl-text").focus(); return; }
+        var f = parseNL(text);
+        if (f.skills.length) f.skills.forEach(function(s){
+          $$(".d-skill").forEach(function(i){ if (i.value===s) i.checked = true; });
+        });
+        if (f.slot) $("#d-slot").value = f.slot;
+        if (f.budget) $("#d-budget").value = f.budget;
+        if (f.age) $("#d-age").value = f.age;
+        if (f.area) $("#d-area").value = f.area;
+        if (f.care) $("#d-care").value = f.care;
+        var got = [], miss = [];
+        (f.skills.length?got:miss).push("服务类型"+(f.skills.length?"："+f.skills.join("、"):""));
+        (f.slot?got:miss).push("时段"+(f.slot?"："+f.slot:""));
+        (f.budget?got:miss).push("预算"+(f.budget?"：每小时 "+f.budget+" 元以内":""));
+        (f.age?got:miss).push("老人年龄"+(f.age?"："+f.age+" 岁":""));
+        (f.area?got:miss).push("社区"+(f.area?"："+f.area:""));
+        (f.care?got:miss).push("自理程度"+(f.care?"："+f.care:""));
+        var box = $("#nl-result"); box.hidden = false;
+        box.innerHTML = "<strong>整理完成，已填入下方需求单：</strong><ul>"+
+          got.map(function(g){ return "<li>✓ "+esc(g)+"</li>"; }).join("")+
+          miss.map(function(m){ return "<li>未识别到"+esc(m.replace(/：.*/,""))+"，请在下方手动补充</li>"; }).join("")+"</ul>";
+        toast("已把大白话整理成需求单，请核对后发布");
+        $("#demand-form").scrollIntoView({behavior:"smooth", block:"start"});
+      });
+
+      /* ============ 发布需求 → 匹配结果 ============ */
+      $("#demand-form").addEventListener("submit", function(e){
+        e.preventDefault();
+        var d = {
+          id: nextDemandId++,
+          family: $("#d-name").value.trim() || "我家",
+          area: $("#d-area").value,
+          elderAge: parseInt($("#d-age").value||"",10) || null,
+          care: $("#d-care").value,
+          skills: checkedValues("d-skill"),
+          slot: $("#d-slot").value,
+          budget: parseInt($("#d-budget").value||"",10) || null,
+          note: $("#d-note").value.trim(),
+          mine: true
+        };
+        if (!d.skills.length){ toast("请至少选择一项需要的服务"); return; }
+        if (!d.slot){ toast("请选择需要时段"); return; }
+        if (!d.area){ toast("请选择老人所在社区"); return; }
+        demands.push(d); currentDemand = d;
+        renderMatches();
+        toast("需求已发布，正在为您匹配护工");
+      });
+      function renderMatches(){
+        var d = currentDemand; if (!d) return;
+        var scored = caregivers.map(function(cg){ return {cg:cg, m: matchScore(cg, d)}; });
+        scored.sort(function(a,b){ return b.m.score - a.m.score; });
+        $("#match-summary").textContent = "需求："+d.area+" · "+(d.elderAge?d.elderAge+" 岁 · ":"")+(d.care?d.care+" · ":"")+"需要 "+d.skills.join("、")+" · "+d.slot+(d.budget?" · 预算 "+d.budget+" 元/小时":"")+"。共 "+scored.length+" 位护工参与匹配，按分数从高到低排列。";
+        $("#match-list").innerHTML = scored.map(function(x){ return caregiverCard(x.cg, x.m); }).join("");
+        $("#match-zone").hidden = false;
+        $("#ai-explain").disabled = !(aiConfig.key && scored.length);
+        $("#match-zone").scrollIntoView({behavior:"smooth", block:"start"});
+      }
+
+      /* ============ AI 讲解（自带密钥，可选） ============ */
+      $("#ai-save").addEventListener("click", function(){
+        aiConfig.url = $("#ai-url").value.trim().replace(/\/+$/,"");
+        aiConfig.key = $("#ai-key").value.trim();
+        aiConfig.model = $("#ai-model").value.trim();
+        if (aiConfig.key && aiConfig.model){
+          toast("AI 设置已保存到本页（不上传、不落盘）");
+          if (currentDemand) $("#ai-explain").disabled = false;
+        } else toast("请填好模型名和 API Key 后再保存");
+      });
+      $("#ai-explain").addEventListener("click", function(){
+        if (!currentDemand) return;
+        var scored = caregivers.map(function(cg){ return {cg:cg, m: matchScore(cg, currentDemand)}; }).sort(function(a,b){ return b.m.score-a.m.score; });
+        if (!scored.length) return;
+        var top = scored[0];
+        var out = $("#ai-output"); out.hidden = false; out.textContent = "正在请大模型讲解，请稍候…";
+        var base = aiConfig.url || "https://api.openai.com/v1";
+        var prompt = "你是一位养老服务平台的顾问。用亲切、朴素的中文，向一个家庭解释为什么这位退休工人护工适合他们。不要编造资料里没有的信息，控制在150字以内。\n家庭需求：社区 "+currentDemand.area+"，需要服务 "+currentDemand.skills.join("、")+"，时段 "+currentDemand.slot+"，预算 "+(currentDemand.budget?currentDemand.budget+" 元/小时":"未设上限")+"。\n护工："+top.cg.name+"，"+top.cg.age+"岁，原职业"+top.cg.job+"，住"+top.cg.area+"，会 "+top.cg.skills.join("、")+"，时薪 "+top.cg.rate+" 元，信任等级 "+trustLevel(top.cg)+"/3，评价 "+(top.cg.ratingCount?top.cg.rating.toFixed(1):"暂无")+"。\n规则匹配分 "+top.m.score+" 分，理由："+top.m.reasons.join("；")+(top.m.warnings.length?"。注意事项："+top.m.warnings.join("；"):"");
+        fetch(base + "/chat/completions", {
+          method: "POST",
+          headers: {"Content-Type":"application/json", "Authorization":"Bearer "+aiConfig.key},
+          body: JSON.stringify({model: aiConfig.model, messages:[{role:"user", content: prompt}], temperature: 0.6})
+        }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        .then(function(res){
+          if (!res.ok) throw new Error((res.j && res.j.error && res.j.error.message) || "接口返回错误");
+          var txt = res.j.choices && res.j.choices[0] && res.j.choices[0].message && res.j.choices[0].message.content;
+          out.textContent = txt || "模型没有返回内容，已保留上方规则生成的理由。";
+        })
+        .catch(function(err){
+          out.textContent = "AI 讲解调用失败（"+err.message+"）。上方卡片中的规则理由仍然有效，可以直接参考。";
+        });
+      });
+
+      /* ============ 护工入驻 ============ */
+      $("#join-form").addEventListener("submit", function(e){
+        e.preventDefault();
+        var name = $("#j-name").value.trim();
+        var skills = checkedValues("j-skill"), slots = checkedValues("j-slot");
+        if (!name){ toast("请填写姓名或化名"); return; }
+        if (!skills.length){ toast("请至少选择一项您会做的服务"); return; }
+        if (!slots.length){ toast("请至少选择一个方便的时段"); return; }
+        var trust = {id:false, health:false, community:false};
+        $$("#j-trust input").forEach(function(i){ if (i.checked) trust[i.value] = true; });
+        var cg = {
+          id: nextCgId++, name: name,
+          age: parseInt($("#j-age").value||"",10) || 62,
+          job: $("#j-job").value.trim() || "退休工人",
+          area: $("#j-area").value,
+          skills: skills, slots: slots,
+          rate: parseInt($("#j-rate").value||"",10) || 28,
+          trust: trust, rating: 0, ratingCount: 0, services: 0,
+          intro: $("#j-intro").value.trim() || "刚入驻，正在完善介绍。",
+          mine: true
+        };
+        caregivers.push(cg); myCaregiverId = cg.id;
+        renderFind();
+        var scored = demands.map(function(d){ return {d:d, m: matchScore(cg, d)}; }).sort(function(a,b){ return b.m.score-a.m.score; });
+        $("#join-matches").innerHTML = scored.map(function(x){
+          var d = x.d;
+          var html = '<article class="card demand-card"><h3>'+esc(d.family)+(d.mine?' <span class="badge badge-done">刚发布</span>':'')+'</h3>';
+          html += '<div class="cg-meta">'+esc(d.area)+'（'+areaDistrict(d.area)+'）· 老人 '+(d.elderAge?d.elderAge+" 岁 · ":"")+(d.care||"")+'<br />需要时段：'+d.slot+' · 预算：'+(d.budget?d.budget+" 元/小时":"面议")+'</div>';
+          html += '<div class="cg-skills">'+d.skills.map(function(s){ return '<span class="chip chip-skill">'+s+'</span>'; }).join("")+'</div>';
+          if (d.note) html += '<p class="cg-meta">特殊要求：'+esc(d.note)+'</p>';
+          html += '<div class="score-wrap">'+scoreRing(x.m.score)+'<div><strong>与我的匹配分 '+x.m.score+' / 100</strong></div></div>';
+          html += '<ul class="reason-list">'+x.m.reasons.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join("")+x.m.warnings.map(function(w){ return '<li class="bad">'+esc(w)+'</li>'; }).join("")+'</ul>';
+          html += '<div class="cg-foot"><button type="button" class="btn btn-primary" data-contact-demand="'+esc(d.family)+'">通过平台联系这家人</button></div>';
+          html += '</article>';
+          return html;
+        }).join("");
+        $("#join-result").hidden = false;
+        toast("建档成功！您的服务卡已进入护工库");
+        $("#join-result").scrollIntoView({behavior:"smooth", block:"start"});
+      });
+      document.addEventListener("click", function(e){
+        var c = e.target.closest("[data-contact-demand]");
+        if (c) toast("已通过平台向「"+c.getAttribute("data-contact-demand")+"」发送意向（演示：不显示真实号码）");
+      });
+
+      /* ============ 初始化 ============ */
+      function fillAreaSelect(sel, withAll){
+        sel.innerHTML = (withAll?'<option value="">全部区域</option>':"") + AREAS.map(function(a){ return '<option value="'+a.name+'">'+a.name+'（'+a.district+'）</option>'; }).join("");
+      }
+      fillAreaSelect($("#f-area"), true);
+      fillAreaSelect($("#d-area"), false);
+      fillAreaSelect($("#j-area"), false);
+      buildSkillChecks("f-skills","f"); buildSkillChecks("d-skills","d"); buildSkillChecks("j-skills","j");
+      $("#j-slots").innerHTML = SLOTS.map(function(s){ return '<label><input type="checkbox" class="j-slot" value="'+s+'" /> '+s+'</label>'; }).join("");
+      ["f-area","f-slot","f-rate","f-trust","f-sort"].forEach(function(id){ document.getElementById(id).addEventListener("change", renderFind); });
+      $("#f-skills").addEventListener("change", renderFind);
+      $("#f-reset").addEventListener("click", function(){
+        $("#filter-form").reset();
+        $$(".f-skill").forEach(function(i){ i.checked = false; });
+        renderFind();
+      });
+      renderFind();
+      renderTrials();
+    </script>
+  </body>
+</html>
