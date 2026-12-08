@@ -65,11 +65,39 @@ test("时段完全冲突：时段分归零并显式警告", () => {
   assert.ok(r.warnings.some((x) => x.includes("时段不合")));
 });
 
-test("时段部分契合：只给部分分并标出不可约时段", () => {
+test("时段部分契合：按命中比例计分，理由只列命中时段，缺失时段显式警告", () => {
   const r = matchScore(perfectCg({ slots: ["上午"] }),
                        { ...baseDemand, slots: ["上午", "夜间"] });
-  assert.equal(r.score, 100 - SCORE_WEIGHTS.slots + SCORE_WEIGHTS.slotsPartial); // 92
-  assert.ok(r.warnings.some((x) => x.includes("时段不全")));
+  assert.equal(r.score, 100 - SCORE_WEIGHTS.slots + 10); // 命中 1/2 → +10
+  assert.ok(r.reasons.some((x) => x.includes("时段契合：上午有空（+10 分）")));
+  assert.ok(r.warnings.some((x) => x.includes("时段部分不合") && x.includes("夜间")));
+});
+
+test("时段精确覆盖：中午不由上午/下午推定命中（2026-12-08 截图矛盾回归）", () => {
+  const r = matchScore(perfectCg({ slots: ["上午", "下午"] }),
+                       { ...baseDemand, slots: ["中午", "下午"] });
+  assert.equal(r.score, 100 - SCORE_WEIGHTS.slots + 10); // 只精确命中下午
+  assert.ok(!r.reasons.some((x) => x.includes("中午、下午有空")));
+  assert.ok(r.warnings.some((x) => x.includes("时段部分不合") && x.includes("中午")));
+});
+
+test("时段全天护工：覆盖全部需求时段得满分", () => {
+  const r = matchScore(perfectCg({ slots: ["全天"] }),
+                       { ...baseDemand, slots: ["中午", "下午"] });
+  assert.equal(r.score, 100);
+  assert.ok(!r.warnings.some((x) => x.includes("时段")));
+});
+
+test("时段单需求命中：得满分", () => {
+  const r = matchScore(perfectCg({ slots: ["上午", "下午"] }),
+                       { ...baseDemand, slots: ["下午"] });
+  assert.equal(r.score, 100);
+});
+
+test("未指定时段：按未指定计分且无时段警告", () => {
+  const r = matchScore(perfectCg(), { ...baseDemand, slots: [] });
+  assert.ok(r.reasons.some((x) => x.includes("未指定时段")));
+  assert.ok(!r.warnings.some((x) => x.includes("时段")));
 });
 
 test("预算低于时薪：预算分归零并标超预算", () => {

@@ -84,8 +84,8 @@ if (api) {
   const w = api.SCORE_WEIGHTS;
   const total = w.skills + w.slots + w.areaSame + w.budget + w.trust + w.rating;
   ok(total === 100, `六维满分合计 ${total} === 100`);
-  ok(w.slotsPartial < w.slots && w.areaCross < w.areaDistrict && w.areaDistrict < w.areaSame,
-     "部分分档单调递减（slotsPartial<slots，areaCross<areaDistrict<areaSame）");
+  ok(w.areaCross < w.areaDistrict && w.areaDistrict < w.areaSame,
+     "区域分档单调递减（areaCross<areaDistrict<areaSame）；时段按比例计分无固定部分档");
   ok(w.budgetNear < w.budget && w.ratingNew < w.rating, "预算/口碑部分分档低于满分档");
 }
 

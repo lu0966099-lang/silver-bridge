@@ -781,6 +781,11 @@
         if (need==="中午") return cgSlots.indexOf("上午")>=0 || cgSlots.indexOf("下午")>=0;
         return false;
       }
+      /* 评分用精确覆盖：护工确有该时段（或全天）才算命中，不做中午衔接推定 */
+      function slotExact(cgSlots, need){
+        if (need==="全天") return cgSlots.indexOf("全天")>=0 || cgSlots.length>=3;
+        return cgSlots.indexOf("全天")>=0 || cgSlots.indexOf(need)>=0;
+      }
       function areaDistrict(name){ for (var i=0;i<AREAS.length;i++) if (AREAS[i].name===name) return AREAS[i].district; return ""; }
       function trustLevel(cg){ return (cg.trust.id?1:0)+(cg.trust.health?1:0)+(cg.trust.community?1:0); }
 
@@ -789,8 +794,7 @@
        * 不变量只 console.warn 并做安全兜底，演示环境永不因断言崩溃。 */
       var SCORE_WEIGHTS = {
         skills: 30,        /* 技能命中 */
-        slots: 20,         /* 时段全覆盖 */
-        slotsPartial: 12,  /* 时段部分覆盖 */
+        slots: 20,         /* 时段（按命中比例计分，满分 20） */
         areaSame: 15,      /* 同社区 */
         areaDistrict: 10,  /* 同片区 */
         areaCross: 4,      /* 跨片区 */
@@ -834,13 +838,18 @@
           var miss = need.filter(function(s){ return cg.skills.indexOf(s)<0; });
           if (miss.length) warnings.push("缺少技能："+miss.join("、"));
         }
-        /* 时段 20 */
+        /* 时段 20：按精确命中的时段比例计分，理由只列命中时段，缺失时段显式警告 */
         var needSlots = (d.slots && d.slots.length) ? d.slots : (d.slot ? [d.slot] : []);
-        var covered = needSlots.filter(function(s){ return slotCovers(cg.slots, s); });
-        var uncovered = needSlots.filter(function(s){ return !slotCovers(cg.slots, s); });
+        var covered = needSlots.filter(function(s){ return slotExact(cg.slots, s); });
+        var uncovered = needSlots.filter(function(s){ return !slotExact(cg.slots, s); });
         if (!needSlots.length){ score+=SCORE_WEIGHTS.slots; reasons.push("未指定时段（+"+SCORE_WEIGHTS.slots+" 分）"); }
-        else if (!uncovered.length){ score+=SCORE_WEIGHTS.slots; reasons.push("时段契合："+needSlots.join("、")+"有空（+"+SCORE_WEIGHTS.slots+" 分）"); }
-        else if (covered.length){ score+=SCORE_WEIGHTS.slotsPartial; reasons.push("时段部分契合："+covered.join("、")+"有空（+"+SCORE_WEIGHTS.slotsPartial+" 分）"); warnings.push("时段不全："+uncovered.join("、")+"护工暂不可约"); }
+        else if (!uncovered.length){ score+=SCORE_WEIGHTS.slots; reasons.push("时段契合："+covered.join("、")+"有空（+"+SCORE_WEIGHTS.slots+" 分）"); }
+        else if (covered.length){
+          var tp = Math.round(covered.length/needSlots.length*SCORE_WEIGHTS.slots);
+          score+=tp;
+          reasons.push("时段契合："+covered.join("、")+"有空（+"+tp+" 分）");
+          warnings.push("时段部分不合："+uncovered.join("、")+"无空，需协商或换人");
+        }
         else warnings.push("时段不合：对方需要"+needSlots.join("、")+"，护工可约 "+cg.slots.join("、"));
         /* 区域 15 */
         if (cg.area===d.area){ score+=SCORE_WEIGHTS.areaSame; reasons.push("同社区："+cg.area+"（+"+SCORE_WEIGHTS.areaSame+" 分）"); }
