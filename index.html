@@ -445,7 +445,7 @@
                   <label class="flabel" for="f-slot">可工作时段</label>
                   <select id="f-slot">
                     <option value="">不限时段</option>
-                    <option>上午</option><option>下午</option><option>晚上</option><option>夜间</option><option>全天</option>
+                    <option>上午</option><option>中午</option><option>下午</option><option>晚上</option><option>夜间</option><option>全天</option>
                   </select>
                 </div>
                 <div>
@@ -536,11 +536,8 @@
                   </select>
                 </div>
                 <div>
-                  <label class="flabel" for="d-slot">需要时段</label>
-                  <select id="d-slot">
-                    <option value="">请选择</option>
-                    <option>上午</option><option>下午</option><option>晚上</option><option>夜间</option><option>全天</option>
-                  </select>
+                  <span class="flabel" id="d-slot-label">需要时段（可多选）</span>
+                  <div class="checkrow" id="d-slots" role="group" aria-labelledby="d-slot-label"></div>
                 </div>
                 <div>
                   <label class="flabel" for="d-budget">预算上限（元/小时）</label>
@@ -724,9 +721,19 @@
 
     <script>
       "use strict";
-      /* ============ 基础数据（全部为虚构示例） ============ */
+      /* ================= 代码地图 =================
+       * [数据]   SKILLS / SLOTS / AREAS / caregivers / demands / 全局状态
+       * [纯逻辑] slotCovers · areaDistrict · trustLevel · SCORE_WEIGHTS · 不变量
+       *          matchScore（六维加权匹配）· parseNL（大白话规则解析）
+       *          本区无 DOM 依赖，tests/match.test.mjs 直接抽取运行
+       * [DOM]    工具 · 导航 · 卡片渲染 · 筛选 · 详情/试工 · 需求发布
+       *          AI 讲解 · 护工入驻 · 初始化
+       * 改纯逻辑后请跑：node scripts/check.mjs && node --test tests/match.test.mjs
+       * ============================================ */
+      /* __PURE_LOGIC_START__ 以下至 __PURE_LOGIC_END__ 为数据 + 纯逻辑，tests/match.test.mjs 直接抽取运行 */
+      /* ============ [数据] 基础数据（全部为虚构示例） ============ */
       var SKILLS = ["做饭","陪诊","散步陪伴","提醒服药","夜间陪护","推轮椅","聊天陪伴"];
-      var SLOTS = ["上午","下午","晚上","夜间","全天"];
+      var SLOTS = ["上午","中午","下午","晚上","夜间","全天"];
       var AREAS = [
         {name:"幸福里社区", district:"中心区"},
         {name:"和平里社区", district:"中心区"},
@@ -735,7 +742,7 @@
         {name:"向阳新村", district:"西区"},
         {name:"翠湖社区", district:"北区"}
       ];
-      function areaDistrict(name){ for (var i=0;i<AREAS.length;i++) if (AREAS[i].name===name) return AREAS[i].district; return ""; }
+
 
       var caregivers = [
         {id:1, name:"王秀英", age:62, job:"纺织厂挡车工", area:"幸福里社区", skills:["做饭","提醒服药","聊天陪伴"], slots:["上午","下午"], rate:28, trust:{id:true,health:true,community:true}, rating:4.9, ratingCount:37, services:86, intro:"退休前在纺织厂干了三十多年。自家老母亲就是我照顾走的，做饭、提醒吃药都有耐心，爱跟老人聊天解闷。"},
@@ -744,7 +751,7 @@
         {id:4, name:"刘国强", age:67, job:"公交司机", area:"向阳新村", skills:["陪诊","散步陪伴","推轮椅"], slots:["上午","全天"], rate:26, trust:{id:true,health:true,community:true}, rating:4.6, ratingCount:24, services:52, intro:"开了二十多年公交，全市医院路线门儿清。性格稳当，陪老人看病、散步都让人放心。"},
         {id:5, name:"陈玉珍", age:63, job:"百货公司售货员", area:"翠湖社区", skills:["聊天陪伴","提醒服药","做饭"], slots:["下午","晚上"], rate:25, trust:{id:true,health:true,community:false}, rating:4.8, ratingCount:16, services:38, intro:"当售货员时就是热心肠，嘴甜会说话。陪老人聊天、读报、打毛衣，一下午不知不觉就过去了。"},
         {id:6, name:"赵德胜", age:68, job:"建筑工人", area:"和平里社区", skills:["夜间陪护","推轮椅"], slots:["夜间","晚上"], rate:38, trust:{id:true,health:false,community:false}, rating:4.5, ratingCount:9, services:19, intro:"工地上干了一辈子，身体硬朗，夜里醒得快。健康证正在补办中，办好就更新。"},
-        {id:7, name:"孙美华", age:61, job:"幼儿园保育员", area:"幸福里社区", skills:["做饭","聊天陪伴","提醒服药"], slots:["上午","下午","晚上"], rate:27, trust:{id:true,health:true,community:true}, rating:5.0, ratingCount:41, services:93, intro:"做过保育员，照顾人细心。做饭讲究营养搭配，提醒吃药会记在本子上，一次不落。"},
+        {id:7, name:"孙美华", age:61, job:"幼儿园保育员", area:"幸福里社区", skills:["做饭","散步陪伴","聊天陪伴","提醒服药"], slots:["上午","下午","晚上"], rate:27, trust:{id:true,health:true,community:true}, rating:5.0, ratingCount:41, services:93, intro:"做过保育员，照顾人细心。做饭讲究营养搭配，陪老人散步走得慢、会找阴凉地歇脚，提醒吃药会记在本子上，一次不落。"},
         {id:8, name:"周长海", age:66, job:"铁路工人", area:"梧桐苑社区", skills:["陪诊","夜间陪护"], slots:["全天","夜间"], rate:32, trust:{id:true,health:true,community:false}, rating:4.4, ratingCount:12, services:27, intro:"铁路上夜班上惯了，守夜不犯困。陪诊、陪夜都可以，时间灵活。"},
         {id:9, name:"吴月娥", age:64, job:"邮局营业员", area:"滨江花园社区", skills:["散步陪伴","聊天陪伴"], slots:["上午","下午"], rate:24, trust:{id:true,health:true,community:true}, rating:4.9, ratingCount:26, services:58, intro:"爱走路爱说话，每天自己走一万步。陪老人散步、买菜、逛公园，节奏慢、不催人。"},
         {id:10, name:"郑有福", age:69, job:"煤矿工人", area:"向阳新村", skills:["推轮椅","夜间陪护","散步陪伴"], slots:["晚上","夜间"], rate:30, trust:{id:true,health:false,community:false}, rating:4.3, ratingCount:6, services:12, intro:"井下干了三十年，吃苦耐劳。刚入驻不久，认证在陆续补办，先接离家近的活。"},
@@ -755,25 +762,152 @@
       ];
 
       var demands = [
-        {id:101, family:"小陈家", area:"幸福里社区", elderAge:82, care:"半自理", skills:["做饭","提醒服药"], slot:"上午", budget:30, note:"老人耳朵有点背，说话请大声些。", mine:false},
-        {id:102, family:"刘女士家", area:"梧桐苑社区", elderAge:78, care:"基本自理", skills:["陪诊","推轮椅"], slot:"上午", budget:35, note:"每月去市二院复查两次，需要陪同。", mine:false},
-        {id:103, family:"高先生家", area:"滨江花园社区", elderAge:85, care:"半自理", skills:["夜间陪护"], slot:"夜间", budget:40, note:"老人夜里起夜频繁，需要有人扶。", mine:false},
-        {id:104, family:"罗奶奶家属", area:"翠湖社区", elderAge:80, care:"基本自理", skills:["散步陪伴","聊天陪伴"], slot:"下午", budget:25, note:"老人爱聊天，最好是能说会道的。", mine:false}
+        {id:101, family:"小陈家", area:"幸福里社区", elderAge:82, care:"半自理", skills:["做饭","提醒服药"], slots:["上午"], slot:"上午", budget:30, note:"老人耳朵有点背，说话请大声些。", mine:false},
+        {id:102, family:"刘女士家", area:"梧桐苑社区", elderAge:78, care:"基本自理", skills:["陪诊","推轮椅"], slots:["上午"], slot:"上午", budget:35, note:"每月去市二院复查两次，需要陪同。", mine:false},
+        {id:103, family:"高先生家", area:"滨江花园社区", elderAge:85, care:"半自理", skills:["夜间陪护"], slots:["夜间"], slot:"夜间", budget:40, note:"老人夜里起夜频繁，需要有人扶。", mine:false},
+        {id:104, family:"罗奶奶家属", area:"翠湖社区", elderAge:80, care:"基本自理", skills:["散步陪伴","聊天陪伴"], slots:["下午"], slot:"下午", budget:25, note:"老人爱聊天，最好是能说会道的。", mine:false}
       ];
 
       var trials = [];
-      var myCaregiverId = null;
       var currentDemand = null;
       var aiConfig = {url:"", key:"", model:""};
       var nextCgId = 100, nextDemandId = 200, nextTrialId = 1;
 
-      /* ============ 工具 ============ */
+      /* ============ [纯逻辑] 无 DOM 依赖，可单测 ============ */
+      /* 护工时段能否覆盖需求时段：中午可由上午/下午/全天覆盖 */
+      function slotCovers(cgSlots, need){
+        if (need==="全天") return cgSlots.indexOf("全天")>=0 || cgSlots.length>=3;
+        if (cgSlots.indexOf("全天")>=0 || cgSlots.indexOf(need)>=0) return true;
+        if (need==="中午") return cgSlots.indexOf("上午")>=0 || cgSlots.indexOf("下午")>=0;
+        return false;
+      }
+      function areaDistrict(name){ for (var i=0;i<AREAS.length;i++) if (AREAS[i].name===name) return AREAS[i].district; return ""; }
+      function trustLevel(cg){ return (cg.trust.id?1:0)+(cg.trust.health?1:0)+(cg.trust.community?1:0); }
+
+      /* ---- 评分权重与运行时不变量 ----
+       * 六维满分合计 100（静态检查会校验权重和）。
+       * 不变量只 console.warn 并做安全兜底，演示环境永不因断言崩溃。 */
+      var SCORE_WEIGHTS = {
+        skills: 30,        /* 技能命中 */
+        slots: 20,         /* 时段全覆盖 */
+        slotsPartial: 12,  /* 时段部分覆盖 */
+        areaSame: 15,      /* 同社区 */
+        areaDistrict: 10,  /* 同片区 */
+        areaCross: 4,      /* 跨片区 */
+        budget: 15,        /* 时薪在预算内 / 未设预算 */
+        budgetNear: 8,     /* 时薪略超预算（≤110%） */
+        trust: 10,         /* 三级信任认证 */
+        rating: 10,        /* 历史评价 */
+        ratingNew: 5       /* 新入驻无评价 */
+      };
+      function invariant(cond, msg){
+        if (!cond && typeof console !== "undefined" && console.warn) console.warn("[invariant] " + msg);
+        return !!cond;
+      }
+      /* 匹配分安全钳制：非法值兜底为 0-100 整数，保证分数环渲染不溢出 */
+      function clampScore(s){
+        invariant(typeof s === "number" && isFinite(s), "匹配分应为有限数字，实际: " + s);
+        return Math.max(0, Math.min(100, Math.round(s || 0)));
+      }
+      /* 试工状态机：只允许 待确认 → 已确认 → 已完成 */
+      var TRIAL_FLOW = { "待确认": ["已确认"], "已确认": ["已完成"], "已完成": [] };
+      function canTransitionTrial(from, to){ return (TRIAL_FLOW[from] || []).indexOf(to) >= 0; }
+      function transitionTrial(tr, to){
+        if (!invariant(canTransitionTrial(tr.status, to), "试工状态非法流转: " + tr.status + " → " + to)) return false;
+        tr.status = to;
+        return true;
+      }
+      /* 评价分必须是 1-5 整数 */
+      function validRating(v){ return typeof v === "number" && Math.floor(v) === v && v >= 1 && v <= 5; }
+
+      /* ---- 匹配引擎：六维加权（技能/时段/区域/预算/信任/口碑），逐条给理由 ---- */
+      function matchScore(cg, d){
+        var reasons=[], warnings=[], score=0;
+        /* 技能 30 */
+        var need = d.skills||[];
+        if (!need.length){ score+=SCORE_WEIGHTS.skills; reasons.push("未指定技能，按全技能计分"); }
+        else {
+          var hit = need.filter(function(s){ return cg.skills.indexOf(s)>=0; });
+          var sp = Math.round(hit.length/need.length*SCORE_WEIGHTS.skills);
+          score+=sp;
+          if (hit.length) reasons.push("技能命中 "+hit.length+"/"+need.length+" 项："+hit.join("、")+"（+"+sp+" 分）");
+          var miss = need.filter(function(s){ return cg.skills.indexOf(s)<0; });
+          if (miss.length) warnings.push("缺少技能："+miss.join("、"));
+        }
+        /* 时段 20 */
+        var needSlots = (d.slots && d.slots.length) ? d.slots : (d.slot ? [d.slot] : []);
+        var covered = needSlots.filter(function(s){ return slotCovers(cg.slots, s); });
+        var uncovered = needSlots.filter(function(s){ return !slotCovers(cg.slots, s); });
+        if (!needSlots.length){ score+=SCORE_WEIGHTS.slots; reasons.push("未指定时段（+"+SCORE_WEIGHTS.slots+" 分）"); }
+        else if (!uncovered.length){ score+=SCORE_WEIGHTS.slots; reasons.push("时段契合："+needSlots.join("、")+"有空（+"+SCORE_WEIGHTS.slots+" 分）"); }
+        else if (covered.length){ score+=SCORE_WEIGHTS.slotsPartial; reasons.push("时段部分契合："+covered.join("、")+"有空（+"+SCORE_WEIGHTS.slotsPartial+" 分）"); warnings.push("时段不全："+uncovered.join("、")+"护工暂不可约"); }
+        else warnings.push("时段不合：对方需要"+needSlots.join("、")+"，护工可约 "+cg.slots.join("、"));
+        /* 区域 15 */
+        if (cg.area===d.area){ score+=SCORE_WEIGHTS.areaSame; reasons.push("同社区："+cg.area+"（+"+SCORE_WEIGHTS.areaSame+" 分）"); }
+        else if (areaDistrict(cg.area)===areaDistrict(d.area) && areaDistrict(d.area)){ score+=SCORE_WEIGHTS.areaDistrict; reasons.push("同片区：同在"+areaDistrict(d.area)+"（+"+SCORE_WEIGHTS.areaDistrict+" 分）"); }
+        else { score+=SCORE_WEIGHTS.areaCross; reasons.push("跨片区：护工在"+cg.area+"（+"+SCORE_WEIGHTS.areaCross+" 分）"); warnings.push("距离较远，通勤时间较长"); }
+        /* 预算 15 */
+        if (d.budget){
+          if (cg.rate<=d.budget){ score+=SCORE_WEIGHTS.budget; reasons.push("时薪 "+cg.rate+" 元在预算 "+d.budget+" 元内（+"+SCORE_WEIGHTS.budget+" 分）"); }
+          else if (cg.rate<=Math.ceil(d.budget*1.1)){ score+=SCORE_WEIGHTS.budgetNear; reasons.push("时薪 "+cg.rate+" 元略高于预算 "+d.budget+" 元（+"+SCORE_WEIGHTS.budgetNear+" 分）"); warnings.push("时薪略超预算，可协商"); }
+          else { warnings.push("时薪 "+cg.rate+" 元超出预算 "+d.budget+" 元"); }
+        } else { score+=SCORE_WEIGHTS.budget; reasons.push("未设预算上限（+"+SCORE_WEIGHTS.budget+" 分）"); }
+        /* 信任 10 */
+        var tl = trustLevel(cg), tp = Math.round(tl/3*SCORE_WEIGHTS.trust);
+        score+=tp; reasons.push("信任等级 "+tl+"/3 级（+"+tp+" 分）");
+        if (tl<3) warnings.push("认证未满级，请查看待完成项");
+        /* 口碑 10 */
+        if (!cg.ratingCount){ score+=SCORE_WEIGHTS.ratingNew; reasons.push("新入驻，暂无评价（+"+SCORE_WEIGHTS.ratingNew+" 分）"); }
+        else { var rp=Math.max(0, Math.min(SCORE_WEIGHTS.rating, Math.round((cg.rating-3)/2*SCORE_WEIGHTS.rating))); score+=rp; reasons.push("评价 "+cg.rating.toFixed(1)+" 分 · 已服务 "+cg.services+" 次（+"+rp+" 分）"); }
+        invariant(score>=0 && score<=100, "原始匹配分超出 0-100: "+score);
+        return {score: clampScore(score), reasons:reasons, warnings:warnings};
+      }
+      /* ---- 大白话解析：透明规则抽取（技能/时段/预算/年龄/社区/自理） ---- */
+      var NL_SKILL_KEYS = [
+        ["做饭", ["做饭","做菜","做一顿饭","一顿饭","做顿饭","煮饭","下厨","烧菜","做午饭","做晚饭","做早饭","午饭","晚饭","早饭","烧饭","一日三餐"]],
+        ["陪诊", ["陪诊","看病","医院","复查","挂号","体检"]],
+        ["散步陪伴", ["散步","陪散步","遛弯","走路","走走","逛公园"]],
+        ["提醒服药", ["吃药","服药","降压药","提醒药","药"]],
+        ["夜间陪护", ["陪夜","守夜","夜里","夜间","起夜"]],
+        ["推轮椅", ["轮椅"]],
+        ["聊天陪伴", ["聊天","解闷","说话","陪聊","读报"]]
+      ];
+      var NL_SLOT_KEYS = [
+        ["上午", /上午|早上|早晨|一早/],
+        ["中午", /中午|晌午|午间/],
+        ["下午", /下午/],
+        ["晚上", /晚上|傍晚|晚间/],
+        ["夜间", /夜里|夜间|守夜|陪夜|起夜/],
+        ["全天", /全天|整天|一整天/]
+      ];
+      function parseNL(text){
+        var found = {skills:[], slots:[], budget:null, age:null, area:"", care:"", careGuess:false};
+        NL_SKILL_KEYS.forEach(function(pair){ if (pair[1].some(function(k){ return text.indexOf(k)>=0; })) found.skills.push(pair[0]); });
+        var slotHits = [];
+        NL_SLOT_KEYS.forEach(function(pair){ var m = text.match(pair[1]); if (m) slotHits.push({slot:pair[0], pos:text.indexOf(m[0])}); });
+        slotHits.sort(function(a,b){ return a.pos-b.pos; });
+        found.slots = slotHits.map(function(h){ return h.slot; });
+        if (found.slots.indexOf("全天")>=0) found.slots = ["全天"];
+        var bm = text.match(/(\d{2,3})\s*(元|块)/); if (bm) found.budget = parseInt(bm[1],10);
+        var am = text.match(/(\d{2,3})\s*岁/); if (am) found.age = parseInt(am[1],10);
+        var areaKeys = [["幸福里","幸福里社区"],["和平里","和平里社区"],["梧桐苑","梧桐苑社区"],["滨江花园","滨江花园社区"],["向阳","向阳新村"],["翠湖","翠湖社区"]];
+        areaKeys.forEach(function(pair){ if (text.indexOf(pair[0])>=0) found.area = pair[1]; });
+        if (/不能自理|需要较多|卧床/.test(text)) found.care="需要较多协助";
+        else if (/半自理|腿脚|不利索|不太利索/.test(text)) found.care="半自理";
+        else if (/基本自理|能自理|自己能/.test(text)) found.care="基本自理";
+        else if (/一个人住|独居|自己住/.test(text)){ found.care="半自理"; found.careGuess=true; }
+        invariant(found.skills.every(function(s){ return SKILLS.indexOf(s)>=0; }), "解析出的技能不在技能表内: "+found.skills.join("、"));
+        return found;
+      }
+      /* __PURE_LOGIC_END__ */
+
+      /* ============ [DOM] 工具 ============ */
       function $(s, r){ return (r||document).querySelector(s); }
       function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
       function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
       var AV_COLORS = ["#0369A1","#0F766E","#B45309","#15803D","#7C3AED","#BE185D","#0E7490","#A16207"];
       function avColor(name){ var h=0; for (var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0; return AV_COLORS[h%AV_COLORS.length]; }
-      function trustLevel(cg){ return (cg.trust.id?1:0)+(cg.trust.health?1:0)+(cg.trust.community?1:0); }
+
       function trustBadges(cg){
         function b(ok, label){ return '<span class="badge '+(ok?"badge-done":"badge-todo")+'">'+(ok?"✓ ":"")+label+(ok?"":" · 待完成")+'</span>'; }
         return b(cg.trust.id,"实名认证")+b(cg.trust.health,"健康证")+b(cg.trust.community,"社区背书+培训");
@@ -789,7 +923,7 @@
         clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 3200);
       }
 
-      /* ============ 导航 ============ */
+      /* ============ [DOM] 导航 ============ */
       function go(view){
         $$(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+view); });
         $$("[data-nav]").forEach(function(b){
@@ -803,50 +937,15 @@
         if (navBtn){ e.preventDefault(); go(navBtn.getAttribute("data-nav")); }
       });
 
-      /* ============ 匹配引擎 ============ */
-      function matchScore(cg, d){
-        var reasons=[], warnings=[], score=0;
-        /* 技能 30 */
-        var need = d.skills||[];
-        if (!need.length){ score+=30; reasons.push("未指定技能，按全技能计分"); }
-        else {
-          var hit = need.filter(function(s){ return cg.skills.indexOf(s)>=0; });
-          var sp = Math.round(hit.length/need.length*30);
-          score+=sp;
-          if (hit.length) reasons.push("技能命中 "+hit.length+"/"+need.length+" 项："+hit.join("、")+"（+"+sp+" 分）");
-          var miss = need.filter(function(s){ return cg.skills.indexOf(s)<0; });
-          if (miss.length) warnings.push("缺少技能："+miss.join("、"));
-        }
-        /* 时段 20 */
-        var slotOk = cg.slots.indexOf(d.slot)>=0 || cg.slots.indexOf("全天")>=0 || d.slot==="全天";
-        if (slotOk){ score+=20; reasons.push("时段契合："+d.slot+"有空（+20 分）"); }
-        else warnings.push("时段不合：对方需要"+d.slot+"，护工可约 "+cg.slots.join("、"));
-        /* 区域 15 */
-        if (cg.area===d.area){ score+=15; reasons.push("同社区："+cg.area+"（+15 分）"); }
-        else if (areaDistrict(cg.area)===areaDistrict(d.area) && areaDistrict(d.area)){ score+=10; reasons.push("同片区：同在"+areaDistrict(d.area)+"（+10 分）"); }
-        else { score+=4; reasons.push("跨片区：护工在"+cg.area+"（+4 分）"); warnings.push("距离较远，通勤时间较长"); }
-        /* 预算 15 */
-        if (d.budget){
-          if (cg.rate<=d.budget){ score+=15; reasons.push("时薪 "+cg.rate+" 元在预算 "+d.budget+" 元内（+15 分）"); }
-          else if (cg.rate<=Math.ceil(d.budget*1.1)){ score+=8; reasons.push("时薪 "+cg.rate+" 元略高于预算 "+d.budget+" 元（+8 分）"); warnings.push("时薪略超预算，可协商"); }
-          else { warnings.push("时薪 "+cg.rate+" 元超出预算 "+d.budget+" 元"); }
-        } else { score+=15; reasons.push("未设预算上限（+15 分）"); }
-        /* 信任 10 */
-        var tl = trustLevel(cg), tp = Math.round(tl/3*10);
-        score+=tp; reasons.push("信任等级 "+tl+"/3 级（+"+tp+" 分）");
-        if (tl<3) warnings.push("认证未满级，请查看待完成项");
-        /* 口碑 10 */
-        if (!cg.ratingCount){ score+=5; reasons.push("新入驻，暂无评价（+5 分）"); }
-        else { var rp=Math.max(0, Math.min(10, Math.round((cg.rating-3)/2*10))); score+=rp; reasons.push("评价 "+cg.rating.toFixed(1)+" 分 · 已服务 "+cg.services+" 次（+"+rp+" 分）"); }
-        return {score: Math.min(100, score), reasons:reasons, warnings:warnings};
-      }
+      /* ============ [DOM] 分数环与护工卡片 ============ */
       function scoreRing(score){
+        score = clampScore(score);
         var c = 2*Math.PI*26, off = c*(1-score/100);
         var color = score>=75 ? "var(--color-accent)" : (score>=55 ? "var(--color-primary)" : "var(--color-warm)");
         return '<div class="score-ring" role="img" aria-label="匹配分 '+score+' 分"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--color-border)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><span class="score-num">'+score+'</span></div>';
       }
 
-      /* ============ 护工卡片 ============ */
+      /* ---- 护工卡片 ---- */
       function caregiverCard(cg, match){
         var html = '<article class="card cg-card">';
         html += '<div class="cg-top"><div class="avatar" style="background:'+avColor(cg.name)+'" aria-hidden="true">'+esc(cg.name.charAt(0))+'</div>';
@@ -869,7 +968,7 @@
         return html;
       }
 
-      /* ============ 找护工：筛选 ============ */
+      /* ============ [DOM] 找护工：筛选 ============ */
       function buildSkillChecks(containerId, prefix){
         var box = document.getElementById(containerId);
         box.innerHTML = SKILLS.map(function(s){
@@ -884,7 +983,7 @@
             sort = $("#f-sort").value, skills = checkedValues("f-skill");
         var list = caregivers.filter(function(cg){
           if (area && cg.area!==area) return false;
-          if (slot && !(cg.slots.indexOf(slot)>=0 || cg.slots.indexOf("全天")>=0)) return false;
+          if (slot && !slotCovers(cg.slots, slot)) return false;
           if (rate && cg.rate>rate) return false;
           if (trustMin && trustLevel(cg)<trustMin) return false;
           if (skills.length && !skills.every(function(s){ return cg.skills.indexOf(s)>=0; })) return false;
@@ -903,13 +1002,19 @@
         $("#f-count").textContent = "共找到 "+list.length+" 位护工（示例数据）";
       }
 
-      /* ============ 护工详情 + 预约试工 ============ */
-      var detailCgId = null;
+      /* ============ [DOM] 护工详情 + 预约试工 ============ */
       function openDetail(id, focusBook){
         var cg = caregivers.filter(function(c){ return c.id===id; })[0];
         if (!cg) return;
-        detailCgId = id;
-        var today = new Date(); var iso = today.toISOString().slice(0,10);
+        function isoLocal(dt){ return dt.getFullYear()+"-"+("0"+(dt.getMonth()+1)).slice(-2)+"-"+("0"+dt.getDate()).slice(-2); }
+        var today = new Date(); var iso = isoLocal(today);
+        var tmr = new Date(today.getFullYear(), today.getMonth(), today.getDate()+1); var isoTmr = isoLocal(tmr);
+        var preSlot = "";
+        if (currentDemand){
+          var needS = (currentDemand.slots && currentDemand.slots.length) ? currentDemand.slots : [currentDemand.slot];
+          for (var pi=0; pi<needS.length && !preSlot; pi++) if (cg.slots.indexOf(needS[pi])>=0) preSlot = needS[pi];
+          if (!preSlot) for (var pj=0; pj<needS.length && !preSlot; pj++) if (slotCovers(cg.slots, needS[pj])) preSlot = (needS[pj]==="中午") ? (cg.slots.indexOf("下午")>=0 ? "下午" : "上午") : cg.slots[0];
+        }
         function trow(ok, title, desc){
           return '<div class="trust-row"><span class="badge '+(ok?"badge-done":"badge-todo")+'" style="margin-top:2px;">'+(ok?"已完成":"待完成")+'</span><div><strong>'+title+'</strong><p>'+desc+'</p></div></div>';
         }
@@ -926,8 +1031,8 @@
         html += trow(cg.trust.community, "三级 · 社区背书 + 培训结业", "居委会出具居住与品行背书，并完成轻照护培训（急救常识、服务边界、沟通礼仪）结业考核。");
         html += '</div></div>';
         html += '<div class="detail-sec"><h3>预约试工</h3><p class="muted" style="font-size:15.5px;margin-bottom:12px;">先试一次再决定长不长期。选好日期和时段生成试工单，之后可在首页「我的试工单」里推进状态与评价。联系方式通过平台转接，不显示真实号码。</p>';
-        html += '<form id="trial-form" class="trial-form"><div><label class="flabel" for="t-date">试工日期</label><input type="date" id="t-date" min="'+iso+'" value="'+iso+'" required /></div>';
-        html += '<div><label class="flabel" for="t-slot">试工时段</label><select id="t-slot">'+cg.slots.map(function(s){ return '<option>'+s+'</option>'; }).join("")+'</select></div>';
+        html += '<form id="trial-form" class="trial-form"><div><label class="flabel" for="t-date">试工日期</label><input type="date" id="t-date" min="'+iso+'" value="'+isoTmr+'" required /></div>';
+        html += '<div><label class="flabel" for="t-slot">试工时段</label><select id="t-slot">'+cg.slots.map(function(s){ return '<option'+(s===preSlot?' selected':'')+'>'+s+'</option>'; }).join("")+'</select></div>';
         html += '<div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="submit" class="btn btn-primary">生成试工单</button>';
         html += '<button type="button" class="btn btn-ghost" id="t-contact">通过平台联系</button></div></form></div>';
         $("#detail-body").innerHTML = html;
@@ -947,7 +1052,7 @@
         $("#t-contact").addEventListener("click", function(){ toast("已通过平台向 "+cg.name+" 发送联系请求（演示：不显示真实号码）"); });
         if (focusBook){ setTimeout(function(){ var d=$("#t-date"); if (d) d.focus(); }, 60); }
       }
-      function closeDetail(){ $("#detail-backdrop").hidden = true; document.body.style.overflow = ""; detailCgId = null; }
+      function closeDetail(){ $("#detail-backdrop").hidden = true; document.body.style.overflow = ""; }
       $("#detail-close").addEventListener("click", closeDetail);
       $("#detail-backdrop").addEventListener("click", function(e){ if (e.target===this) closeDetail(); });
       document.addEventListener("keydown", function(e){ if (e.key==="Escape" && !$("#detail-backdrop").hidden) closeDetail(); });
@@ -956,7 +1061,7 @@
         if (b) openDetail(parseInt(b.getAttribute("data-detail"),10), b.hasAttribute("data-book"));
       });
 
-      /* ============ 试工单状态流转 + 双向评价 ============ */
+      /* ============ [DOM] 试工单状态流转 + 双向评价 ============ */
       function starRow(trialId, kind, current){
         var html = '<span class="rate-row" role="group" aria-label="打分">';
         for (var i=1;i<=5;i++) html += '<button type="button" class="star-btn'+(i<=current?" on":"")+'" data-rate="'+trialId+':'+kind+':'+i+'" aria-label="'+i+' 星">★</button>';
@@ -991,8 +1096,8 @@
           var p = act.getAttribute("data-trial-act").split(":");
           var tr = trials.filter(function(t){ return t.id===parseInt(p[0],10); })[0];
           if (!tr) return;
-          if (p[1]==="confirm"){ tr.status="已确认"; toast("护工已确认试工"); }
-          if (p[1]==="done"){ tr.status="已完成"; toast("试工已完成，请双方打分评价"); }
+          if (p[1]==="confirm"){ if (!transitionTrial(tr, "已确认")) return; toast("护工已确认试工"); }
+          if (p[1]==="done"){ if (!transitionTrial(tr, "已完成")) return; toast("试工已完成，请双方打分评价"); }
           renderTrials(); return;
         }
         var rate = e.target.closest("[data-rate]");
@@ -1001,6 +1106,8 @@
           var t2 = trials.filter(function(t){ return t.id===parseInt(q[0],10); })[0];
           if (!t2) return;
           var val = parseInt(q[2],10);
+          if (!invariant(validRating(val), "评价分必须为 1-5 整数，实际: "+val)) return;
+          if (!invariant(t2.status==="已完成", "未完成的试工不能评价，当前状态: "+t2.status)) return;
           if (q[1]==="fam"){
             if (t2.famRating){ toast("家庭评分已提交，不能重复打分"); return; }
             t2.famRating = val;
@@ -1008,6 +1115,7 @@
             if (cg){
               cg.rating = (cg.rating*cg.ratingCount + val)/(cg.ratingCount+1);
               cg.ratingCount += 1; cg.services += 1;
+              invariant(cg.rating>=0 && cg.rating<=5, "护工评价均分超出 0-5: "+cg.rating);
               renderFind();
             }
             toast("已给护工打 "+val+" 星，评价分已更新");
@@ -1018,33 +1126,7 @@
         }
       });
 
-      /* ============ 大白话 AI 整理（本地规则解析） ============ */
-      var NL_SKILL_KEYS = [
-        ["做饭", ["做饭","做菜","午饭","晚饭","早饭","烧饭","一日三餐"]],
-        ["陪诊", ["陪诊","看病","医院","复查","挂号","体检"]],
-        ["散步陪伴", ["散步","遛弯","走路","逛公园"]],
-        ["提醒服药", ["吃药","服药","降压药","提醒药","药"]],
-        ["夜间陪护", ["陪夜","守夜","夜里","夜间","起夜"]],
-        ["推轮椅", ["轮椅"]],
-        ["聊天陪伴", ["聊天","解闷","说话","陪聊","读报"]]
-      ];
-      function parseNL(text){
-        var found = {skills:[], slot:"", budget:null, age:null, area:"", care:""};
-        NL_SKILL_KEYS.forEach(function(pair){ if (pair[1].some(function(k){ return text.indexOf(k)>=0; })) found.skills.push(pair[0]); });
-        if (/夜里|夜间|守夜|陪夜|起夜/.test(text)) found.slot="夜间";
-        else if (/上午|早上|早晨/.test(text)) found.slot="上午";
-        else if (/下午/.test(text)) found.slot="下午";
-        else if (/晚上|傍晚/.test(text)) found.slot="晚上";
-        else if (/全天|整天|一整天/.test(text)) found.slot="全天";
-        var bm = text.match(/(\d{2,3})\s*(元|块)/); if (bm) found.budget = parseInt(bm[1],10);
-        var am = text.match(/(\d{2,3})\s*岁/); if (am) found.age = parseInt(am[1],10);
-        var areaKeys = [["幸福里","幸福里社区"],["和平里","和平里社区"],["梧桐苑","梧桐苑社区"],["滨江花园","滨江花园社区"],["向阳","向阳新村"],["翠湖","翠湖社区"]];
-        areaKeys.forEach(function(pair){ if (text.indexOf(pair[0])>=0) found.area = pair[1]; });
-        if (/不能自理|需要较多|卧床/.test(text)) found.care="需要较多协助";
-        else if (/半自理|腿脚|不利索|不太利索/.test(text)) found.care="半自理";
-        else if (/基本自理|能自理|自己能/.test(text)) found.care="基本自理";
-        return found;
-      }
+      /* ============ [DOM] 大白话整理按钮：解析结果回填需求单 ============ */
       $("#nl-parse").addEventListener("click", function(){
         var text = $("#nl-text").value.trim();
         if (!text){ toast("请先写一段家里的情况"); $("#nl-text").focus(); return; }
@@ -1052,18 +1134,20 @@
         if (f.skills.length) f.skills.forEach(function(s){
           $$(".d-skill").forEach(function(i){ if (i.value===s) i.checked = true; });
         });
-        if (f.slot) $("#d-slot").value = f.slot;
+        if (f.slots.length) f.slots.forEach(function(s){
+          $$(".d-slot-check").forEach(function(i){ if (i.value===s) i.checked = true; });
+        });
         if (f.budget) $("#d-budget").value = f.budget;
         if (f.age) $("#d-age").value = f.age;
         if (f.area) $("#d-area").value = f.area;
         if (f.care) $("#d-care").value = f.care;
         var got = [], miss = [];
         (f.skills.length?got:miss).push("服务类型"+(f.skills.length?"："+f.skills.join("、"):""));
-        (f.slot?got:miss).push("时段"+(f.slot?"："+f.slot:""));
+        (f.slots.length?got:miss).push("时段"+(f.slots.length?"："+f.slots.join("、"):""));
         (f.budget?got:miss).push("预算"+(f.budget?"：每小时 "+f.budget+" 元以内":""));
         (f.age?got:miss).push("老人年龄"+(f.age?"："+f.age+" 岁":""));
         (f.area?got:miss).push("社区"+(f.area?"："+f.area:""));
-        (f.care?got:miss).push("自理程度"+(f.care?"："+f.care:""));
+        (f.care?got:miss).push("自理程度"+(f.care?"："+f.care+(f.careGuess?"（按“一个人住”推测，请核对）":""):""));
         var box = $("#nl-result"); box.hidden = false;
         box.innerHTML = "<strong>整理完成，已填入下方需求单：</strong><ul>"+
           got.map(function(g){ return "<li>✓ "+esc(g)+"</li>"; }).join("")+
@@ -1072,7 +1156,7 @@
         $("#demand-form").scrollIntoView({behavior:"smooth", block:"start"});
       });
 
-      /* ============ 发布需求 → 匹配结果 ============ */
+      /* ============ [DOM] 发布需求 → 匹配结果 ============ */
       $("#demand-form").addEventListener("submit", function(e){
         e.preventDefault();
         var d = {
@@ -1082,13 +1166,14 @@
           elderAge: parseInt($("#d-age").value||"",10) || null,
           care: $("#d-care").value,
           skills: checkedValues("d-skill"),
-          slot: $("#d-slot").value,
+          slots: checkedValues("d-slot-check"),
+          slot: checkedValues("d-slot-check").join("、"),
           budget: parseInt($("#d-budget").value||"",10) || null,
           note: $("#d-note").value.trim(),
           mine: true
         };
         if (!d.skills.length){ toast("请至少选择一项需要的服务"); return; }
-        if (!d.slot){ toast("请选择需要时段"); return; }
+        if (!d.slots.length){ toast("请至少选择一个需要时段"); return; }
         if (!d.area){ toast("请选择老人所在社区"); return; }
         demands.push(d); currentDemand = d;
         renderMatches();
@@ -1105,7 +1190,7 @@
         $("#match-zone").scrollIntoView({behavior:"smooth", block:"start"});
       }
 
-      /* ============ AI 讲解（自带密钥，可选） ============ */
+      /* ============ [DOM] AI 讲解（自带密钥，可选） ============ */
       $("#ai-save").addEventListener("click", function(){
         aiConfig.url = $("#ai-url").value.trim().replace(/\/+$/,"");
         aiConfig.key = $("#ai-key").value.trim();
@@ -1138,12 +1223,13 @@
         });
       });
 
-      /* ============ 护工入驻 ============ */
+      /* ============ [DOM] 护工入驻 ============ */
       $("#join-form").addEventListener("submit", function(e){
         e.preventDefault();
         var name = $("#j-name").value.trim();
         var skills = checkedValues("j-skill"), slots = checkedValues("j-slot");
         if (!name){ toast("请填写姓名或化名"); return; }
+        if (!$("#j-area").value){ toast("请选择您所在的社区"); return; }
         if (!skills.length){ toast("请至少选择一项您会做的服务"); return; }
         if (!slots.length){ toast("请至少选择一个方便的时段"); return; }
         var trust = {id:false, health:false, community:false};
@@ -1159,7 +1245,7 @@
           intro: $("#j-intro").value.trim() || "刚入驻，正在完善介绍。",
           mine: true
         };
-        caregivers.push(cg); myCaregiverId = cg.id;
+        caregivers.push(cg);
         renderFind();
         var scored = demands.map(function(d){ return {d:d, m: matchScore(cg, d)}; }).sort(function(a,b){ return b.m.score-a.m.score; });
         $("#join-matches").innerHTML = scored.map(function(x){
@@ -1183,14 +1269,15 @@
         if (c) toast("已通过平台向「"+c.getAttribute("data-contact-demand")+"」发送意向（演示：不显示真实号码）");
       });
 
-      /* ============ 初始化 ============ */
+      /* ============ [DOM] 初始化 ============ */
       function fillAreaSelect(sel, withAll){
-        sel.innerHTML = (withAll?'<option value="">全部区域</option>':"") + AREAS.map(function(a){ return '<option value="'+a.name+'">'+a.name+'（'+a.district+'）</option>'; }).join("");
+        sel.innerHTML = (withAll?'<option value="">全部区域</option>':'<option value="">请选择社区</option>') + AREAS.map(function(a){ return '<option value="'+a.name+'">'+a.name+'（'+a.district+'）</option>'; }).join("");
       }
       fillAreaSelect($("#f-area"), true);
       fillAreaSelect($("#d-area"), false);
       fillAreaSelect($("#j-area"), false);
       buildSkillChecks("f-skills","f"); buildSkillChecks("d-skills","d"); buildSkillChecks("j-skills","j");
+      $("#d-slots").innerHTML = SLOTS.map(function(s){ return '<label><input type="checkbox" class="d-slot-check" value="'+s+'" /> '+s+'</label>'; }).join("");
       $("#j-slots").innerHTML = SLOTS.map(function(s){ return '<label><input type="checkbox" class="j-slot" value="'+s+'" /> '+s+'</label>'; }).join("");
       ["f-area","f-slot","f-rate","f-trust","f-sort"].forEach(function(id){ document.getElementById(id).addEventListener("change", renderFind); });
       $("#f-skills").addEventListener("change", renderFind);

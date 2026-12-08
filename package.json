@@ -1,0 +1,1 @@
+{"description":"银发互助桥 Silver Bridge — 退休工人护工与需求家庭互助养老撮合平台（单文件演示 + 工程化门禁）","name":"silver-bridge","private":true,"scripts":{"check":"node scripts/check.mjs","gate":"bash scripts/check.sh","test":"node --test tests/match.test.mjs"}}

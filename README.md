@@ -21,6 +21,23 @@
 
 演示数据为虚构示例。
 
+## 工程质量
+
+演示仍是单文件 `index.html`（GitHub Pages 直接部署），但脚本内部按工程化标准组织：文件顶部有代码地图，代码分三区——`[数据]`（虚构演示数据与全局状态）、`[纯逻辑]`（时段覆盖、六维匹配打分 `matchScore`、大白话解析 `parseNL`、评分权重与不变量，无 DOM 依赖）、`[DOM]`（渲染与事件）。评分权重集中在 `SCORE_WEIGHTS` 常量中，六维满分合计 100，由静态检查自动校验。
+
+本地门禁（需要 Node.js 20+，无第三方依赖）：
+
+```bash
+bash scripts/check.sh        # 一键：静态检查 + 全部测试（与 CI 相同命令）
+node scripts/check.mjs       # 仅静态检查
+node --test tests/match.test.mjs   # 仅测试
+```
+
+- **静态检查**（`scripts/check.mjs`）：对内嵌脚本做 `node --check` 语法校验；核查关键函数存在；验证纯逻辑区能在无 DOM 的沙箱中独立运行；校验权重和 = 100 且部分分档单调递减；拦截 `console.error/log/debug`、`debugger`、`alert` 等调试残留（`console.warn` 仅允许出现在不变量函数内）。
+- **测试**（`tests/match.test.mjs`，21 个用例）：直接抽取 `index.html` 的纯逻辑区运行，测的就是线上演示的代码。覆盖 100 分满配、时段冲突/部分契合扣分、预算超支与略超、跨社区/同片区、技能缺失、大白话六项提取、「做一顿饭」漏词回归、不变量（分数钳制、试工状态机、评价分范围）等。
+- **运行时不变量**（点 5）：匹配分强制钳制 0–100；试工状态只允许「待确认 → 已确认 → 已完成」流转，非法流转拒绝执行；评价分必须是 1–5 整数且仅已完成试工可评价；护工评价均分越界告警。所有断言只 `console.warn` 并安全兜底，演示环境永不因断言崩溃。
+- **CI 门禁**（`.github/workflows/ci.yml`）：push 与 pull request 时在 `ubuntu-latest` 上跑与本地完全一致的两条命令（`node scripts/check.mjs` 与 `node --test tests/match.test.mjs`），任一失败即标红。
+
 ## 在线体验
 
 打开 `index.html` 即可运行，或通过 GitHub Pages 访问。
